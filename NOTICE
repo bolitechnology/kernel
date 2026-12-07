@@ -47,7 +47,9 @@ tools/pq-kat/kat_wots.c and kat_xmss.c are this project's own test harnesses. To
 files they are compiled against the XMSS reference implementation (github.com/XMSS/xmss-reference, CC0-1.0),
 which is not included here.
 
-solver/ and src/bitcoin/ (the Bitcoin binding) follow a construction described in a published paper. The
+solver/ and src/bitcoin/ (the Bitcoin binding) follow the SegWit construction of the paper "Practical Quantum Safe
+Bitcoin. Introspection Signatures: Hash-Based One-Time Signatures for Bitcoin Script" (Espresso Systems, December 2026,
+github.com/EspressoSystems/PQSB). The construction and its analysis are the paper's. The
 implementation is independent and clean-room: no code of the paper's reference repository was read, copied or
 used. solver/NOTICE records what was and was not read. Its dependency secp256k1 is CC0-1.0.
 

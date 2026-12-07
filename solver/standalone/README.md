@@ -11,7 +11,8 @@ accept and mine the spend on regtest. It needs Bitcoin Core and Rust, nothing el
 
 ## What the construction does
 
-The lock follows the construction published in the PQSB paper (see [Prior art](#prior-art-and-attribution)).
+The lock is the SegWit construction of the paper *Practical Quantum Safe Bitcoin* by Espresso Systems (see
+[Prior art and attribution](#prior-art-and-attribution)).
 
 - **The vault** is a P2WSH output. Its witness script commits to `N` one-time secret scalars by their HASH160
   commitments, and to the owner's ordinary public key.
@@ -155,15 +156,29 @@ P2WSH limit, there are fewer than 100 witness stack items, each at most 80 bytes
 
 ## Prior art and attribution
 
-The construction is from the paper **"PQSB" (Practical Quantum Safe Bitcoin), by Espresso Systems**: the distance
-predicate (its Section 5.2), the SegWit lock (Section 6), the parameter tables and the measured runs (Section 8 and
-Appendix C). The design is theirs.
+The construction implemented here is the work of Espresso Systems:
 
-This repository is an independent implementation written from the text of that paper, from BIP143 and BIP66, and
-from Bitcoin Core's documentation. No code of the paper's reference repository was read or used. The script layout,
-stack depths, parameters and trial structure were derived from the paper, and tests compare them with the figures
-the paper publishes: script sizes, operation counts, stack-depth formulas, Table 1's forgery targets and expected
-trial counts. [`NOTICE`](NOTICE) records exactly what was and was not consulted.
+> *Practical Quantum Safe Bitcoin. Introspection Signatures: Hash-Based One-Time Signatures for Bitcoin Script*. Espresso Systems, December 2026.
+> Repository: https://github.com/EspressoSystems/PQSB. Paper:
+> [`Paper/introspection-pqsb.pdf`](https://github.com/EspressoSystems/PQSB/blob/main/Paper/introspection-pqsb.pdf).
+
+The paper introduces the introspection signature, a one-time hash-based signature that a Bitcoin script checks through
+a puzzle on the transaction's own signature hashes, and builds two instances of it: one for legacy Script and
+the SegWit construction (PQSB-segwit), whose spends fit the standard P2WSH relay limits. This repository implements
+the SegWit construction: the distance predicate (the paper's Section 5.2), the lock (Section 6), and the
+parameters and layout figures (Sections 6.3, 8 and Appendix C). The design, the security analysis and the levels are
+the paper's.
+
+The paper credits the earlier work it builds on: Binohash and QSB, which showed that existing Script instructions
+are enough to make a spend depend on a relation between the transaction digest and authenticated data, and PQB,
+which reduces QSB's signing cost and script size.
+
+This repository is an independent implementation written from the text of the paper, from BIP143 and BIP66, and from
+Bitcoin Core's documentation. It is not derived from the code in the paper's repository, which carries no
+licence file; none of that code was read or used. The script layout, stack depths, parameters and trial structure
+were derived from the paper, and tests compare them with the figures the paper publishes: script sizes, operation
+counts, stack-depth formulas, Table 1's forgery targets and expected trial counts. [`NOTICE`](NOTICE) records
+exactly what was and was not consulted.
 
 What this implementation adds: a second, independently written code base for the construction under a permissive
 licence; a CPU search path with each optimisation measured separately; an OpenCL kernel checked trial for trial
