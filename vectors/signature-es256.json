@@ -1,0 +1,330 @@
+{
+ "spec": "1",
+ "suite": "signature-es256",
+ "kind": "signature",
+ "vectors": [
+  {
+   "id": "es256-valid",
+   "category": "valid",
+   "description": "ES256 good signature",
+   "requires": [
+    "es256"
+   ],
+   "input": {
+    "alg": "es256",
+    "public_key": "BK3bUeDG+mzsK4a7H8ky9Zt7wlyv2K9jWuKJ4joT9Cct7tMGTbBj53iomGyr5LOumu43GeprTGp9DZqh/U+B4iA=",
+    "data": "ZXMyNTYgZGF0YSDigqw=",
+    "signature": "tuJA0n0uGBIE2ObF0y4SSs4pYHkcwPHHhmD9DLB2AwuZYePAD2JsK3pwWfuOSEVTLgWptr7v1PsBmZnYXwRwWw=="
+   },
+   "expect": {
+    "valid": true
+   }
+  },
+  {
+   "id": "es256-empty-data",
+   "category": "edge",
+   "description": "ES256 over empty data",
+   "requires": [
+    "es256"
+   ],
+   "input": {
+    "alg": "es256",
+    "public_key": "BK3bUeDG+mzsK4a7H8ky9Zt7wlyv2K9jWuKJ4joT9Cct7tMGTbBj53iomGyr5LOumu43GeprTGp9DZqh/U+B4iA=",
+    "data": "",
+    "signature": "r3uwE7PGSveKSlteU+Bh/Pu1CZF6rcPcEEymVJihG19oA/kMbdUsV9yKGJqGKXyW5W0kblGsVz8KOHKiwdNlIg=="
+   },
+   "expect": {
+    "valid": true
+   }
+  },
+  {
+   "id": "es256-wrong-data",
+   "category": "invalid",
+   "description": "ES256 over other data",
+   "requires": [
+    "es256"
+   ],
+   "input": {
+    "alg": "es256",
+    "public_key": "BK3bUeDG+mzsK4a7H8ky9Zt7wlyv2K9jWuKJ4joT9Cct7tMGTbBj53iomGyr5LOumu43GeprTGp9DZqh/U+B4iA=",
+    "data": "b3RoZXI=",
+    "signature": "tuJA0n0uGBIE2ObF0y4SSs4pYHkcwPHHhmD9DLB2AwuZYePAD2JsK3pwWfuOSEVTLgWptr7v1PsBmZnYXwRwWw=="
+   },
+   "expect": {
+    "valid": false
+   }
+  },
+  {
+   "id": "es256-other-key",
+   "category": "invalid",
+   "description": "ES256 signature of another key",
+   "requires": [
+    "es256"
+   ],
+   "input": {
+    "alg": "es256",
+    "public_key": "BA/1N9kohmLfu4tVn3LS1iqaOLzXqf1BjNSadMuwA/dFyLYZ57dY8MVyO0m79gbuXGoa5NYlZkYSBWeF9deq2o8=",
+    "data": "ZXMyNTYgZGF0YSDigqw=",
+    "signature": "tuJA0n0uGBIE2ObF0y4SSs4pYHkcwPHHhmD9DLB2AwuZYePAD2JsK3pwWfuOSEVTLgWptr7v1PsBmZnYXwRwWw=="
+   },
+   "expect": {
+    "valid": false
+   }
+  },
+  {
+   "id": "es256-bitflip",
+   "category": "invalid",
+   "description": "one bit of the signature changed",
+   "requires": [
+    "es256"
+   ],
+   "input": {
+    "alg": "es256",
+    "public_key": "BK3bUeDG+mzsK4a7H8ky9Zt7wlyv2K9jWuKJ4joT9Cct7tMGTbBj53iomGyr5LOumu43GeprTGp9DZqh/U+B4iA=",
+    "data": "ZXMyNTYgZGF0YSDigqw=",
+    "signature": "tuJA0n0vGBIE2ObF0y4SSs4pYHkcwPHHhmD9DLB2AwuZYePAD2JsK3pwWfuOSEVTLgWptr7v1PsBmZnYXwRwWw=="
+   },
+   "expect": {
+    "valid": false
+   }
+  },
+  {
+   "id": "es256-flipped-s",
+   "category": "edge",
+   "description": "(r, n - s) is accepted: no low-S rule",
+   "requires": [
+    "es256"
+   ],
+   "input": {
+    "alg": "es256",
+    "public_key": "BK3bUeDG+mzsK4a7H8ky9Zt7wlyv2K9jWuKJ4joT9Cct7tMGTbBj53iomGyr5LOumu43GeprTGp9DZqh/U+B4iA=",
+    "data": "ZXMyNTYgZGF0YSDigqw=",
+    "signature": "tuJA0n0uGBIE2ObF0y4SSs4pYHkcwPHHhmD9DLB2Awtmnhw+8J2T1YWPpgRxt7qsjuFQ9ugnyYnyIDDqnV609g=="
+   },
+   "expect": {
+    "valid": true
+   }
+  },
+  {
+   "id": "es256-short-sig",
+   "category": "hostile",
+   "description": "signature one byte short",
+   "requires": [
+    "es256"
+   ],
+   "input": {
+    "alg": "es256",
+    "public_key": "BK3bUeDG+mzsK4a7H8ky9Zt7wlyv2K9jWuKJ4joT9Cct7tMGTbBj53iomGyr5LOumu43GeprTGp9DZqh/U+B4iA=",
+    "data": "ZXMyNTYgZGF0YSDigqw=",
+    "signature": "tuJA0n0uGBIE2ObF0y4SSs4pYHkcwPHHhmD9DLB2AwuZYePAD2JsK3pwWfuOSEVTLgWptr7v1PsBmZnYXwRw"
+   },
+   "expect": {
+    "valid": false
+   }
+  },
+  {
+   "id": "es256-long-sig",
+   "category": "hostile",
+   "description": "signature with an extra byte",
+   "requires": [
+    "es256"
+   ],
+   "input": {
+    "alg": "es256",
+    "public_key": "BK3bUeDG+mzsK4a7H8ky9Zt7wlyv2K9jWuKJ4joT9Cct7tMGTbBj53iomGyr5LOumu43GeprTGp9DZqh/U+B4iA=",
+    "data": "ZXMyNTYgZGF0YSDigqw=",
+    "signature": "tuJA0n0uGBIE2ObF0y4SSs4pYHkcwPHHhmD9DLB2AwuZYePAD2JsK3pwWfuOSEVTLgWptr7v1PsBmZnYXwRwWwA="
+   },
+   "expect": {
+    "valid": false
+   }
+  },
+  {
+   "id": "es256-zero-sig",
+   "category": "hostile",
+   "description": "all-zero signature (r = 0, s = 0)",
+   "requires": [
+    "es256"
+   ],
+   "input": {
+    "alg": "es256",
+    "public_key": "BK3bUeDG+mzsK4a7H8ky9Zt7wlyv2K9jWuKJ4joT9Cct7tMGTbBj53iomGyr5LOumu43GeprTGp9DZqh/U+B4iA=",
+    "data": "ZXMyNTYgZGF0YSDigqw=",
+    "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+   },
+   "expect": {
+    "valid": false
+   }
+  },
+  {
+   "id": "es256-r-zero",
+   "category": "hostile",
+   "description": "r = 0",
+   "requires": [
+    "es256"
+   ],
+   "input": {
+    "alg": "es256",
+    "public_key": "BK3bUeDG+mzsK4a7H8ky9Zt7wlyv2K9jWuKJ4joT9Cct7tMGTbBj53iomGyr5LOumu43GeprTGp9DZqh/U+B4iA=",
+    "data": "ZXMyNTYgZGF0YSDigqw=",
+    "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACZYePAD2JsK3pwWfuOSEVTLgWptr7v1PsBmZnYXwRwWw=="
+   },
+   "expect": {
+    "valid": false
+   }
+  },
+  {
+   "id": "es256-s-order",
+   "category": "hostile",
+   "description": "s = n",
+   "requires": [
+    "es256"
+   ],
+   "input": {
+    "alg": "es256",
+    "public_key": "BK3bUeDG+mzsK4a7H8ky9Zt7wlyv2K9jWuKJ4joT9Cct7tMGTbBj53iomGyr5LOumu43GeprTGp9DZqh/U+B4iA=",
+    "data": "ZXMyNTYgZGF0YSDigqw=",
+    "signature": "tuJA0n0uGBIE2ObF0y4SSs4pYHkcwPHHhmD9DLB2Awv/////AAAAAP//////////vOb6racXnoTzucrC/GMlUQ=="
+   },
+   "expect": {
+    "valid": false
+   }
+  },
+  {
+   "id": "es256-empty-sig",
+   "category": "hostile",
+   "description": "empty signature",
+   "requires": [
+    "es256"
+   ],
+   "input": {
+    "alg": "es256",
+    "public_key": "BK3bUeDG+mzsK4a7H8ky9Zt7wlyv2K9jWuKJ4joT9Cct7tMGTbBj53iomGyr5LOumu43GeprTGp9DZqh/U+B4iA=",
+    "data": "ZXMyNTYgZGF0YSDigqw=",
+    "signature": ""
+   },
+   "expect": {
+    "valid": false
+   }
+  },
+  {
+   "id": "es256-compressed-key",
+   "category": "hostile",
+   "description": "a compressed point is not accepted",
+   "requires": [
+    "es256"
+   ],
+   "input": {
+    "alg": "es256",
+    "public_key": "Aq3bUeDG+mzsK4a7H8ky9Zt7wlyv2K9jWuKJ4joT9Cct",
+    "data": "ZXMyNTYgZGF0YSDigqw=",
+    "signature": "tuJA0n0uGBIE2ObF0y4SSs4pYHkcwPHHhmD9DLB2AwuZYePAD2JsK3pwWfuOSEVTLgWptr7v1PsBmZnYXwRwWw=="
+   },
+   "expect": {
+    "valid": false
+   }
+  },
+  {
+   "id": "es256-key-off-curve",
+   "category": "hostile",
+   "description": "a point not on the curve",
+   "requires": [
+    "es256"
+   ],
+   "input": {
+    "alg": "es256",
+    "public_key": "BK3bUeDG+mzsK4a7H8ky9Zt7wlyv2K9jWuKJ4joT9Cct7tMGTbBj53momGyr5LOumu43GeprTGp9DZqh/U+B4iA=",
+    "data": "ZXMyNTYgZGF0YSDigqw=",
+    "signature": "tuJA0n0uGBIE2ObF0y4SSs4pYHkcwPHHhmD9DLB2AwuZYePAD2JsK3pwWfuOSEVTLgWptr7v1PsBmZnYXwRwWw=="
+   },
+   "expect": {
+    "valid": false
+   }
+  },
+  {
+   "id": "es256-key-no-prefix",
+   "category": "hostile",
+   "description": "64 bytes without the 0x04 prefix",
+   "requires": [
+    "es256"
+   ],
+   "input": {
+    "alg": "es256",
+    "public_key": "rdtR4Mb6bOwrhrsfyTL1m3vCXK/Yr2Na4oniOhP0Jy3u0wZNsGPneKiYbKvks66a7jcZ6mtMan0NmqH9T4HiIA==",
+    "data": "ZXMyNTYgZGF0YSDigqw=",
+    "signature": "tuJA0n0uGBIE2ObF0y4SSs4pYHkcwPHHhmD9DLB2AwuZYePAD2JsK3pwWfuOSEVTLgWptr7v1PsBmZnYXwRwWw=="
+   },
+   "expect": {
+    "valid": false
+   }
+  },
+  {
+   "id": "es256-key-zero",
+   "category": "hostile",
+   "description": "all-zero key",
+   "requires": [
+    "es256"
+   ],
+   "input": {
+    "alg": "es256",
+    "public_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "data": "ZXMyNTYgZGF0YSDigqw=",
+    "signature": "tuJA0n0uGBIE2ObF0y4SSs4pYHkcwPHHhmD9DLB2AwuZYePAD2JsK3pwWfuOSEVTLgWptr7v1PsBmZnYXwRwWw=="
+   },
+   "expect": {
+    "valid": false
+   }
+  },
+  {
+   "id": "es256-der-signature",
+   "category": "hostile",
+   "description": "a DER-encoded signature is not raw r||s",
+   "requires": [
+    "es256"
+   ],
+   "input": {
+    "alg": "es256",
+    "public_key": "BK3bUeDG+mzsK4a7H8ky9Zt7wlyv2K9jWuKJ4joT9Cct7tMGTbBj53iomGyr5LOumu43GeprTGp9DZqh/U+B4iA=",
+    "data": "ZXMyNTYgZGF0YSDigqw=",
+    "signature": "MEQCIBHfsc767g91KOLOJBMRG4Iej6tUzHPGEmOL34OQR7yXAiBZp1BdlNY06+06xhNdaPDJLDaxPggO2lmHmHKO8v/T/A=="
+   },
+   "expect": {
+    "valid": false
+   }
+  },
+  {
+   "id": "es256-sig-no-padding",
+   "category": "hostile",
+   "description": "signature base64 without padding",
+   "requires": [
+    "es256"
+   ],
+   "input": {
+    "alg": "es256",
+    "public_key": "BK3bUeDG+mzsK4a7H8ky9Zt7wlyv2K9jWuKJ4joT9Cct7tMGTbBj53iomGyr5LOumu43GeprTGp9DZqh/U+B4iA=",
+    "data": "ZXMyNTYgZGF0YSDigqw=",
+    "signature": "tuJA0n0uGBIE2ObF0y4SSs4pYHkcwPHHhmD9DLB2AwuZYePAD2JsK3pwWfuOSEVTLgWptr7v1PsBmZnYXwRwWw"
+   },
+   "expect": {
+    "valid": false
+   }
+  },
+  {
+   "id": "es256-name-case",
+   "category": "agility",
+   "description": "the scheme name is lower case; ES256 is unknown",
+   "requires": [
+    "es256"
+   ],
+   "input": {
+    "alg": "ES256",
+    "public_key": "BK3bUeDG+mzsK4a7H8ky9Zt7wlyv2K9jWuKJ4joT9Cct7tMGTbBj53iomGyr5LOumu43GeprTGp9DZqh/U+B4iA=",
+    "data": "ZXMyNTYgZGF0YSDigqw=",
+    "signature": "tuJA0n0uGBIE2ObF0y4SSs4pYHkcwPHHhmD9DLB2AwuZYePAD2JsK3pwWfuOSEVTLgWptr7v1PsBmZnYXwRwWw=="
+   },
+   "expect": {
+    "valid": false
+   }
+  }
+ ]
+}

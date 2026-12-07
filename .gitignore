@@ -1,0 +1,14 @@
+target/
+node_modules/
+*.log
+.tmp/
+dist/
+view-demo/dist/
+view-demo/host/demo-data.json
+release/out/
+out/
+cache/
+lib/
+solver/target/
+contracts/pq-solana-vault/target/
+finance/sdk/dist/

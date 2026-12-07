@@ -1,0 +1,8 @@
+{
+  "source": "PQSB paper, Section 8.3: forgery cost priced by the mining reward forfeited, about 33,000 BTC at 91 bits (authors advise no more than about 30,000 BTC per address) and about 3,300 BTC at 88 bits; no figure for 80 bits. The authors call this an estimate of scale, not a proof. The 3,000 BTC cap at 88 bits is Boli's rounding down.",
+  "levels": {
+    "segwit-91": { "bits": 91, "break_even_btc_paper": 33000, "cap_sats": 3000000000000, "note": "advised ceiling about 30,000 BTC" },
+    "segwit-88": { "bits": 88, "break_even_btc_paper": 3300, "cap_sats": 300000000000, "note": "Boli rounding down to 3,000 BTC" },
+    "segwit-80": { "bits": 80, "break_even_btc_paper": null, "cap_sats": null, "note": "the paper gives no break-even figure: no value is allowed unless a caller sets a test cap on regtest" }
+  }
+}

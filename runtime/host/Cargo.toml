@@ -1,0 +1,21 @@
+[package]
+name = "measured-runtime"
+version = "0.2.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Measured runtime: runs a guard component and the verifier module in a sandbox, measures them, and quotes the measurement with a TPM"
+publish = false
+
+[dependencies]
+wasmtime = { version = "51", default-features = false, features = ["cranelift", "runtime", "component-model", "std"] }
+serde_json = "1"
+sha2 = "0.10"
+base64 = "0.22"
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+strip = true
+panic = "abort"
+
+[workspace]

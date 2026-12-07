@@ -1,0 +1,124 @@
+{
+ "spec": "1",
+ "suite": "receipt-es256",
+ "kind": "receipt",
+ "vectors": [
+  {
+   "id": "es256-receipt-valid",
+   "category": "agility",
+   "description": "a receipt signed with an ES256 key",
+   "requires": [
+    "es256"
+   ],
+   "input": {
+    "receipt": {
+     "id": "rcp_1",
+     "body": {
+      "order_id": "ord_1",
+      "amount": "100.50",
+      "decision": "allowed"
+     },
+     "body_sha256": "96242f965b26ccead26f08fac74495e9fb1d15260ac228808d340780b46741fa",
+     "signature": "+Bb/MVL40hlunBylQttLNGJ/E3FKHbAaxuEeaZBERkly6bM6ZWxZIcfD6sA9q/SOe0xdZGqD418+408em309ww==",
+     "signature_alg": "es256",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "es256",
+      "public_key": "BK3bUeDG+mzsK4a7H8ky9Zt7wlyv2K9jWuKJ4joT9Cct7tMGTbBj53iomGyr5LOumu43GeprTGp9DZqh/U+B4iA=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ]
+   },
+   "expect": {
+    "id": "rcp_1",
+    "valid": true,
+    "reason": null
+   }
+  },
+  {
+   "id": "es256-receipt-tampered",
+   "category": "agility",
+   "description": "an ES256 receipt whose body changed",
+   "requires": [
+    "es256"
+   ],
+   "input": {
+    "receipt": {
+     "id": "rcp_1",
+     "body": {
+      "order_id": "ord_1",
+      "amount": "999",
+      "decision": "allowed"
+     },
+     "body_sha256": "96242f965b26ccead26f08fac74495e9fb1d15260ac228808d340780b46741fa",
+     "signature": "+Bb/MVL40hlunBylQttLNGJ/E3FKHbAaxuEeaZBERkly6bM6ZWxZIcfD6sA9q/SOe0xdZGqD418+408em309ww==",
+     "signature_alg": "es256",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "es256",
+      "public_key": "BK3bUeDG+mzsK4a7H8ky9Zt7wlyv2K9jWuKJ4joT9Cct7tMGTbBj53iomGyr5LOumu43GeprTGp9DZqh/U+B4iA=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ]
+   },
+   "expect": {
+    "id": "rcp_1",
+    "valid": false,
+    "reason": "body_hash"
+   }
+  },
+  {
+   "id": "es256-receipt-wrong-key",
+   "category": "agility",
+   "description": "an ES256 receipt checked against another key",
+   "requires": [
+    "es256"
+   ],
+   "input": {
+    "receipt": {
+     "id": "rcp_1",
+     "body": {
+      "order_id": "ord_1",
+      "amount": "100.50",
+      "decision": "allowed"
+     },
+     "body_sha256": "96242f965b26ccead26f08fac74495e9fb1d15260ac228808d340780b46741fa",
+     "signature": "+Bb/MVL40hlunBylQttLNGJ/E3FKHbAaxuEeaZBERkly6bM6ZWxZIcfD6sA9q/SOe0xdZGqD418+408em309ww==",
+     "signature_alg": "es256",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "es256",
+      "public_key": "BA/1N9kohmLfu4tVn3LS1iqaOLzXqf1BjNSadMuwA/dFyLYZ57dY8MVyO0m79gbuXGoa5NYlZkYSBWeF9deq2o8=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ]
+   },
+   "expect": {
+    "id": "rcp_1",
+    "valid": false,
+    "reason": "signature"
+   }
+  }
+ ]
+}

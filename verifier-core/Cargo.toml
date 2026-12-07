@@ -1,0 +1,28 @@
+[package]
+name = "evidence-verifier-core"
+version = "0.3.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Offline evidence verifier: pure computation, no network, no clock, no filesystem"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde_json = { version = "1", default-features = false, features = ["std", "float_roundtrip"] }
+ryu-js = "1"
+sha2 = { version = "0.11", default-features = false }
+ed25519-dalek = { version = "3", default-features = false, features = ["alloc"] }
+ml-dsa = { version = "0.1", default-features = false }
+p256 = { version = "0.14", default-features = false, features = ["ecdsa", "arithmetic", "sha256"] }
+base64ct = { version = "1", default-features = false, features = ["alloc"] }
+# RFC 3161 time-stamp tokens: ASN.1 only through RustCrypto parsers (cms, x509-tsp, x509-cert, der), RSA through rsa.
+cms = { version = "0.2.3", default-features = false, features = ["std"] }
+x509-tsp = { version = "0.1.0", default-features = false }
+x509-cert = { version = "0.2.5", default-features = false, features = ["pem", "std"] }
+der = { version = "0.7", default-features = false, features = ["std", "alloc", "oid"] }
+rsa = { version = "0.9.10", default-features = false }
+sha2_010 = { package = "sha2", version = "0.10", default-features = false, features = ["oid"] }
+p384 = { version = "0.14", default-features = false, features = ["ecdsa", "arithmetic"] }
+slh-dsa = { version = "0.2", default-features = false }

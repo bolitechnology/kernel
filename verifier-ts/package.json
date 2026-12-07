@@ -1,0 +1,20 @@
+{
+  "name": "evidence-verifier-ts",
+  "version": "0.3.0",
+  "private": true,
+  "license": "MIT OR Apache-2.0",
+  "description": "TypeScript wrapper over the WebAssembly evidence verifier. Working name; not published.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node test/run-vectors.mjs"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "typescript": "5.9.3"
+  }
+}

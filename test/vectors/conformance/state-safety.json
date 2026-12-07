@@ -1,0 +1,446 @@
+{
+ "spec": "1",
+ "suite": "state-safety",
+ "kind": "state_safety",
+ "vectors": [
+  {
+   "id": "fresh-key",
+   "category": "valid",
+   "description": "a new key and a signer that has signed nothing",
+   "input": {
+    "view": {
+     "uses": 8,
+     "used": [],
+     "reserved": [],
+     "counter": 0,
+     "last_report": null
+    },
+    "report": {
+     "next_index": 0,
+     "counter": 0
+    }
+   },
+   "expect": {
+    "status": "consistent"
+   }
+  },
+  {
+   "id": "in-step",
+   "category": "valid",
+   "description": "three uses recorded, the signer is at index 3",
+   "input": {
+    "view": {
+     "uses": 8,
+     "used": [
+      0,
+      1,
+      2
+     ],
+     "reserved": [],
+     "counter": 3,
+     "last_report": null
+    },
+    "report": {
+     "next_index": 3,
+     "counter": 3
+    }
+   },
+   "expect": {
+    "status": "consistent"
+   }
+  },
+  {
+   "id": "counter-ahead",
+   "category": "valid",
+   "description": "the counter may run ahead of the ledger (it also counts other things)",
+   "input": {
+    "view": {
+     "uses": 8,
+     "used": [
+      0
+     ],
+     "reserved": [],
+     "counter": 1,
+     "last_report": null
+    },
+    "report": {
+     "next_index": 1,
+     "counter": 40
+    }
+   },
+   "expect": {
+    "status": "consistent"
+   }
+  },
+  {
+   "id": "in-flight",
+   "category": "valid",
+   "description": "the signer has signed at a reserved index whose use is not yet recorded",
+   "input": {
+    "view": {
+     "uses": 8,
+     "used": [
+      0
+     ],
+     "reserved": [
+      1
+     ],
+     "counter": 1,
+     "last_report": null
+    },
+    "report": {
+     "next_index": 2,
+     "counter": 2
+    }
+   },
+   "expect": {
+    "status": "consistent"
+   }
+  },
+  {
+   "id": "reserved-not-signed",
+   "category": "valid",
+   "description": "an index is reserved and the signer has not signed with it yet",
+   "input": {
+    "view": {
+     "uses": 8,
+     "used": [
+      0
+     ],
+     "reserved": [
+      1
+     ],
+     "counter": 1,
+     "last_report": null
+    },
+    "report": {
+     "next_index": 1,
+     "counter": 1
+    }
+   },
+   "expect": {
+    "status": "consistent"
+   }
+  },
+  {
+   "id": "exhausted",
+   "category": "valid",
+   "description": "every index used and the signer at the end",
+   "input": {
+    "view": {
+     "uses": 2,
+     "used": [
+      0,
+      1
+     ],
+     "reserved": [],
+     "counter": 2,
+     "last_report": null
+    },
+    "report": {
+     "next_index": 2,
+     "counter": 2
+    }
+   },
+   "expect": {
+    "status": "consistent"
+   }
+  },
+  {
+   "id": "same-report-again",
+   "category": "valid",
+   "description": "the same report twice",
+   "input": {
+    "view": {
+     "uses": 8,
+     "used": [
+      0,
+      1
+     ],
+     "reserved": [],
+     "counter": 2,
+     "last_report": {
+      "next_index": 2,
+      "counter": 2
+     }
+    },
+    "report": {
+     "next_index": 2,
+     "counter": 2
+    }
+   },
+   "expect": {
+    "status": "consistent"
+   }
+  },
+  {
+   "id": "counter-rollback",
+   "category": "invalid",
+   "description": "the counter is below one the ledger accepted: restored from an older state",
+   "input": {
+    "view": {
+     "uses": 8,
+     "used": [
+      0,
+      1,
+      2
+     ],
+     "reserved": [],
+     "counter": 3,
+     "last_report": null
+    },
+    "report": {
+     "next_index": 3,
+     "counter": 2
+    }
+   },
+   "expect": {
+    "status": "state_lost",
+    "reason": "counter_rollback"
+   }
+  },
+  {
+   "id": "counter-below-last-report",
+   "category": "invalid",
+   "description": "the counter is below the signer's own last report",
+   "input": {
+    "view": {
+     "uses": 8,
+     "used": [
+      0
+     ],
+     "reserved": [],
+     "counter": 1,
+     "last_report": {
+      "next_index": 1,
+      "counter": 9
+     }
+    },
+    "report": {
+     "next_index": 1,
+     "counter": 5
+    }
+   },
+   "expect": {
+    "status": "state_lost",
+    "reason": "counter_rollback"
+   }
+  },
+  {
+   "id": "index-rollback",
+   "category": "invalid",
+   "description": "the signer would sign again at an index with a recorded use",
+   "input": {
+    "view": {
+     "uses": 8,
+     "used": [
+      0,
+      1,
+      2
+     ],
+     "reserved": [],
+     "counter": 3,
+     "last_report": null
+    },
+    "report": {
+     "next_index": 1,
+     "counter": 3
+    }
+   },
+   "expect": {
+    "status": "state_lost",
+    "reason": "index_rollback"
+   }
+  },
+  {
+   "id": "index-rollback-to-zero",
+   "category": "invalid",
+   "description": "a wiped signer with a counter that happens to be high",
+   "input": {
+    "view": {
+     "uses": 8,
+     "used": [
+      0,
+      1
+     ],
+     "reserved": [],
+     "counter": 2,
+     "last_report": null
+    },
+    "report": {
+     "next_index": 0,
+     "counter": 7
+    }
+   },
+   "expect": {
+    "status": "state_lost",
+    "reason": "index_rollback"
+   }
+  },
+  {
+   "id": "index-below-last-report",
+   "category": "invalid",
+   "description": "below the signer's own last report, no use recorded there yet",
+   "input": {
+    "view": {
+     "uses": 8,
+     "used": [
+      0
+     ],
+     "reserved": [
+      1,
+      2
+     ],
+     "counter": 1,
+     "last_report": {
+      "next_index": 3,
+      "counter": 3
+     }
+    },
+    "report": {
+     "next_index": 2,
+     "counter": 3
+    }
+   },
+   "expect": {
+    "status": "state_lost",
+    "reason": "index_rollback"
+   }
+  },
+  {
+   "id": "index-ahead",
+   "category": "invalid",
+   "description": "the signer signed at an index the ledger never reserved",
+   "input": {
+    "view": {
+     "uses": 8,
+     "used": [
+      0
+     ],
+     "reserved": [],
+     "counter": 1,
+     "last_report": null
+    },
+    "report": {
+     "next_index": 2,
+     "counter": 2
+    }
+   },
+   "expect": {
+    "status": "state_lost",
+    "reason": "index_ahead"
+   }
+  },
+  {
+   "id": "index-ahead-gap",
+   "category": "invalid",
+   "description": "a gap: index 1 was never reserved though 2 is",
+   "input": {
+    "view": {
+     "uses": 8,
+     "used": [
+      0
+     ],
+     "reserved": [
+      2
+     ],
+     "counter": 1,
+     "last_report": null
+    },
+    "report": {
+     "next_index": 3,
+     "counter": 3
+    }
+   },
+   "expect": {
+    "status": "state_lost",
+    "reason": "index_ahead"
+   }
+  },
+  {
+   "id": "one-time-signed-ungoverned",
+   "category": "invalid",
+   "description": "a one-time key the signer has already used, with nothing in the ledger",
+   "input": {
+    "view": {
+     "uses": 1,
+     "used": [],
+     "reserved": [],
+     "counter": 0,
+     "last_report": null
+    },
+    "report": {
+     "next_index": 1,
+     "counter": 1
+    }
+   },
+   "expect": {
+    "status": "state_lost",
+    "reason": "index_ahead"
+   }
+  },
+  {
+   "id": "malformed-negative",
+   "category": "invalid",
+   "description": "a negative index",
+   "input": {
+    "view": {
+     "uses": 8,
+     "used": [],
+     "reserved": [],
+     "counter": 0,
+     "last_report": null
+    },
+    "report": {
+     "next_index": -1,
+     "counter": 0
+    }
+   },
+   "expect": {
+    "status": "malformed"
+   }
+  },
+  {
+   "id": "malformed-beyond-uses",
+   "category": "invalid",
+   "description": "an index beyond the key's uses",
+   "input": {
+    "view": {
+     "uses": 2,
+     "used": [],
+     "reserved": [],
+     "counter": 0,
+     "last_report": null
+    },
+    "report": {
+     "next_index": 3,
+     "counter": 0
+    }
+   },
+   "expect": {
+    "status": "malformed"
+   }
+  },
+  {
+   "id": "malformed-fraction",
+   "category": "invalid",
+   "description": "a counter that is not a whole number",
+   "input": {
+    "view": {
+     "uses": 8,
+     "used": [],
+     "reserved": [],
+     "counter": 0,
+     "last_report": null
+    },
+    "report": {
+     "next_index": 0,
+     "counter": 1.5
+    }
+   },
+   "expect": {
+    "status": "malformed"
+   }
+  }
+ ]
+}

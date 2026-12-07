@@ -1,0 +1,26 @@
+{
+ "context": {
+  "made_at": "2026-12-07T10:00:00.000Z",
+  "service": "boli.test"
+ },
+ "format": "boli-runtime-attestation/1",
+ "measurement": {
+  "guard_sha256": "2fa8db4f894abf0736c3f7d08fbd4553d5742c262e3204c7569b3bdb6cda672d",
+  "runtime": "boli-runtime/0.1.0",
+  "value": "73ff32ce55a6c814ca7b6601dac54e2401a2ab9a2c13e4894acbc518347f3ab4",
+  "verifier_sha256": "ef623b8d307620481ea3ebc55e95221bdfbf5291ff569d04e94705f112f9d56e"
+ },
+ "tpm": {
+  "ak_public_pem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEjcc99OEgBXH92a1L7T2hxFIO8nHT\nYESPnPYqjRnRQv64GNrepbRCUiIj/itNODtfHvUasFAsiOJug5ooBXCmIA==\n-----END PUBLIC KEY-----\n",
+  "bank": "sha256",
+  "event_log": [
+   "73ff32ce55a6c814ca7b6601dac54e2401a2ab9a2c13e4894acbc518347f3ab4"
+  ],
+  "pcr": 15,
+  "pcr_value": "143881b4bc59f351e7e9594f07d887fff08f988e9dd9784931289bee5267cc0f",
+  "quote": "/1RDR4AYACIAC0v0DHEKQFfTpT8os7LIOlyMg5pe08T0cTP4wHuQwMPQACBTajNkNwRr5+CFFe5rUBSYFehlopaNJ49vwy+3KEK3lQAAAAAAAAtXAAAAAQAAAAABICQBJQASAAAAAAABAAsDAIAAACDyTbYNvpWBpuQ1mr7Tw/Xk/X9fiX/LLxgF/qv7pxWxoQ==",
+  "signature": "MEQCIAujGJfML/NC7VsCgZvDtIbe+EjVNWX8jHIePI2BE2hlAiBsUgMVpKedt6jWtNdH6zLLwcpycrPJq5A6qEUzX9Vgig==",
+  "signature_format": "ecdsa-der",
+  "tcti": "swtpm"
+ }
+}

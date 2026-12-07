@@ -1,0 +1,26 @@
+[package]
+name = "boli-pq-vault"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "A Solana vault whose every spend is signed with a hash-based one-time key (RFC 8391 WOTS+). Test mode, unaudited."
+publish = false
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[features]
+no-entrypoint = []
+
+[dependencies]
+solana-program = "=2.3.0"
+
+[dev-dependencies]
+serde_json = "1"
+base64 = "0.22"
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+opt-level = 3

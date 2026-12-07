@@ -1,0 +1,40 @@
+# A naive: portable SHA, no midstate, linear scan, all digests
+{"lazy":false,"level":"segwit-80","midstate":false,"seconds":68.7189468,"soft_sha":true,"sorted":false,"stopped_early_on_a_solution":false,"threads":1,"trials":2097152,"trials_per_second":30517.81346567436}
+# B + SHA-NI/hardware SHA-256
+{"lazy":false,"level":"segwit-80","midstate":false,"seconds":9.3545538,"soft_sha":false,"sorted":false,"stopped_early_on_a_solution":false,"threads":1,"trials":2097152,"trials_per_second":224185.14499323315}
+# C + midstate reuse
+{"lazy":false,"level":"segwit-80","midstate":true,"seconds":5.1433206,"soft_sha":false,"sorted":false,"stopped_early_on_a_solution":false,"threads":1,"trials":2097152,"trials_per_second":407742.81113255897}
+# D + only z0,z1 per trial (early exit)
+{"lazy":true,"level":"segwit-80","midstate":true,"seconds":2.4067724,"soft_sha":false,"sorted":false,"stopped_early_on_a_solution":false,"threads":1,"trials":2097152,"trials_per_second":871354.5161146106}
+# E + sorted lookup (final)
+{"lazy":true,"level":"segwit-80","midstate":true,"seconds":0.4765232,"soft_sha":false,"sorted":true,"stopped_early_on_a_solution":false,"threads":1,"trials":2097152,"trials_per_second":4400944.172287939}
+# A naive: portable SHA, no midstate, linear scan, all digests
+{"lazy":false,"level":"segwit-80","midstate":false,"seconds":55.0034854,"soft_sha":true,"sorted":false,"stopped_early_on_a_solution":false,"threads":1,"trials":2097152,"trials_per_second":38127.620181683975}
+# B + SHA-NI/hardware SHA-256
+{"lazy":false,"level":"segwit-80","midstate":false,"seconds":18.4614607,"soft_sha":false,"sorted":false,"stopped_early_on_a_solution":false,"threads":1,"trials":2097152,"trials_per_second":113596.21181004382}
+# C + midstate reuse
+{"lazy":false,"level":"segwit-80","midstate":true,"seconds":3.5437609,"soft_sha":false,"sorted":false,"stopped_early_on_a_solution":false,"threads":1,"trials":2097152,"trials_per_second":591787.1039211478}
+# D + only z0,z1 per trial (early exit)
+{"lazy":true,"level":"segwit-80","midstate":true,"seconds":2.1115329,"soft_sha":false,"sorted":false,"stopped_early_on_a_solution":false,"threads":1,"trials":2097152,"trials_per_second":993189.3554677742}
+# E + sorted lookup (final)
+{"lazy":true,"level":"segwit-80","midstate":true,"seconds":0.4495234,"soft_sha":false,"sorted":true,"stopped_early_on_a_solution":false,"threads":1,"trials":2097152,"trials_per_second":4665278.82641927}
+# A naive: portable SHA, no midstate, linear scan, all digests
+{"lazy":false,"level":"segwit-80","midstate":false,"seconds":25.8362656,"soft_sha":true,"sorted":false,"stopped_early_on_a_solution":false,"threads":1,"trials":2097152,"trials_per_second":81170.86395024518}
+# B + SHA-NI/hardware SHA-256
+{"lazy":false,"level":"segwit-80","midstate":false,"seconds":7.4345368,"soft_sha":false,"sorted":false,"stopped_early_on_a_solution":false,"threads":1,"trials":2097152,"trials_per_second":282082.4022284751}
+# C + midstate reuse
+{"lazy":false,"level":"segwit-80","midstate":true,"seconds":3.4975138,"soft_sha":false,"sorted":false,"stopped_early_on_a_solution":false,"threads":1,"trials":2097152,"trials_per_second":599612.2159689548}
+# D + only z0,z1 per trial (early exit)
+{"lazy":true,"level":"segwit-80","midstate":true,"seconds":2.1843275,"soft_sha":false,"sorted":false,"stopped_early_on_a_solution":false,"threads":1,"trials":2097152,"trials_per_second":960090.4626252244}
+# E + sorted lookup (final)
+{"lazy":true,"level":"segwit-80","midstate":true,"seconds":0.4751893,"soft_sha":false,"sorted":true,"stopped_early_on_a_solution":false,"threads":1,"trials":2097152,"trials_per_second":4413298.026702201}
+# threads 1 (first 1 logical cores)
+{"lazy":true,"level":"segwit-80","midstate":true,"seconds":0.5004459,"soft_sha":false,"sorted":true,"stopped_early_on_a_solution":false,"threads":1,"trials":2097152,"trials_per_second":4190566.8524809573}
+# threads 2 (first 2 logical cores)
+{"lazy":true,"level":"segwit-80","midstate":true,"seconds":0.670029,"soft_sha":false,"sorted":true,"stopped_early_on_a_solution":false,"threads":2,"trials":4194304,"trials_per_second":6259884.273665767}
+# threads 4 (first 4 logical cores)
+{"lazy":true,"level":"segwit-80","midstate":true,"seconds":0.6158469,"soft_sha":false,"sorted":true,"stopped_early_on_a_solution":false,"threads":4,"trials":8388608,"trials_per_second":13621255.542570727}
+# threads 8 (first 8 logical cores)
+{"lazy":true,"level":"segwit-80","midstate":true,"seconds":0.6031531,"soft_sha":false,"sorted":true,"stopped_early_on_a_solution":false,"threads":8,"trials":16777216,"trials_per_second":27815849.7403064}
+# threads 16 (first 16 logical cores)
+{"lazy":true,"level":"segwit-80","midstate":true,"seconds":0.5786394,"soft_sha":false,"sorted":true,"stopped_early_on_a_solution":false,"threads":16,"trials":33554432,"trials_per_second":57988501.99277823}

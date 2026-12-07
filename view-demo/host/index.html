@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Host page: trusted view demo</title>
+<link rel="stylesheet" href="/host.css">
+<script type="module" src="/host.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Checkout (host page)</h1>
+    <p class="muted">This page is untrusted. It passes a receipt bundle and a transaction to a trusted view in another origin, which verifies them offline and shows what was signed.</p>
+  </header>
+  <section class="grid">
+    <div>
+      <h2>Transaction this page wants to carry out</h2>
+      <pre id="tx"></pre>
+      <div class="buttons">
+        <button id="run-good">Send as signed</button>
+        <button id="run-tampered-receipt">Edit the receipt</button>
+        <button id="run-altered-amount">Alter the amount</button>
+        <button id="run-forge-result">Forge the decision</button>
+      </div>
+      <h2>What this page received</h2>
+      <p id="host-status" class="status">Waiting for the view to load.</p>
+      <pre id="host-result"></pre>
+    </div>
+    <div>
+      <h2>Trusted view (separate origin, sandboxed)</h2>
+      <div id="frame-slot"></div>
+      <p class="muted small" id="frame-facts"></p>
+    </div>
+  </section>
+</main>
+</body>
+</html>

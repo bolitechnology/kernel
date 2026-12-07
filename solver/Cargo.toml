@@ -1,0 +1,43 @@
+[package]
+name = "boli-solver"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Clean-room solver for the P2WSH introspection-signature lock, built from the published PQSB paper"
+publish = false
+
+[lib]
+name = "boli_solver"
+path = "src/lib.rs"
+
+[[bin]]
+name = "boli-solver"
+path = "src/main.rs"
+
+[dependencies]
+sha2 = { version = "0.10", features = ["compress"] }
+ripemd = "0.1"
+secp256k1 = { version = "0.29", features = ["global-context", "rand"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+hex = "0.4"
+rand = "0.8"
+rand_chacha = "0.3"
+clap = { version = "4", features = ["derive"] }
+# GPU backend only (feature `gpu`): OpenCL bindings, loaded at run time from the system OpenCL library.
+opencl3 = { version = "0.12", optional = true }
+
+[dev-dependencies]
+proptest = "1"
+
+[features]
+# Forces the portable SHA-256 so the hardware-acceleration gain can be measured on the same machine.
+soft-sha = ["sha2/force-soft"]
+# OpenCL search backend (src/gpu.rs): `solve --gpu`, `rate --gpu`, `distribution --gpu`.
+gpu = ["dep:opencl3"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+debug = false

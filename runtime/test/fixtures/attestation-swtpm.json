@@ -1,0 +1,26 @@
+{
+ "context": {
+  "made_at": "2026-12-07T14:19:26.353Z",
+  "service": "kernel.test"
+ },
+ "format": "runtime-attestation/2",
+ "measurement": {
+  "guard_sha256": "7a70a4c1354ba2f482f5125a9fa9e2fb137a4763307c854f867ed9fe61240863",
+  "runtime": "measured-runtime/0.2.0",
+  "value": "fd9e164fba64b3c02764ebe57045001ea88aee284d4c232445fc0e45f32ff3c5",
+  "verifier_sha256": "c0fcaaa7d260152afe6a7af6acd704107db5fb8e3b27bdc787cbc3f595a3fef8"
+ },
+ "tpm": {
+  "ak_public_pem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEMyciL7xwwFE+WsE5EvsZiHJyH88V\nZczZUSJ5WfITgMknjsYw82yYMdCKxB0QzAunvzRcIJVJP7dHd1UCw3XPmA==\n-----END PUBLIC KEY-----\n",
+  "bank": "sha256",
+  "event_log": [
+   "fd9e164fba64b3c02764ebe57045001ea88aee284d4c232445fc0e45f32ff3c5"
+  ],
+  "pcr": 15,
+  "pcr_value": "adea3e7fbe3229b99e0e3cf5b69eb5539b7e3b141feb8c3061220e392efe42d2",
+  "quote": "/1RDR4AYACIACyz2ktZLkTDs8mf/p4TkU+EKGwA31rIUQZwT5p9IB6CnACBuNQrKSRc82OOzJFq5D2ew7qp3O/wSirYTIWd8QPA84QAAAAAAAAg+AAAAAQAAAAABICQBJQASAAAAAAABAAsDAIAAACCODqRd3BXv7uLMGazRlKE+tLqOmXCy717gZ6yzXSNqng==",
+  "signature": "MEYCIQD6cS1AwX4wRmtXclDlqsfv64Mo7gWhP721p7NKkD9OnwIhAJ8CZFWo1HOWwR4f4n7lqrSEf6uRlAZG3zNFOD4nhQ5q",
+  "signature_format": "ecdsa-der",
+  "tcti": "swtpm"
+ }
+}

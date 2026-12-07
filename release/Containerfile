@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Reproducible build of the WebAssembly verifier and its TypeScript wrapper.
+# Both base images are pinned by digest. The Rust standard library for wasm32-unknown-unknown is checked against a
+# pinned tree hash after rustup installs it. Dependencies come from Cargo.lock / package-lock.json (checksums verified
+# by cargo and npm); the build itself runs offline.
+ARG RUST_IMAGE
+ARG NODE_IMAGE
+
+FROM ${RUST_IMAGE} AS wasm
+ARG SOURCE_DATE_EPOCH
+ARG STD_TREE_SHA256
+ENV SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH} CARGO_HOME=/cargo CARGO_INCREMENTAL=0 CARGO_TERM_COLOR=never LC_ALL=C TZ=UTC
+RUN rustup target add wasm32-unknown-unknown
+RUN cd /usr/local/rustup/toolchains/*/lib/rustlib/wasm32-unknown-unknown \
+ && got=$(find . -type f | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -d' ' -f1) \
+ && echo "std tree sha256 $got" \
+ && test "$got" = "${STD_TREE_SHA256}"
+WORKDIR /src
+COPY Cargo.toml Cargo.lock ./
+COPY verifier-core/Cargo.toml verifier-core/Cargo.toml
+RUN mkdir verifier-core/src && : > verifier-core/src/lib.rs && cargo fetch --locked && rm -r verifier-core/src
+COPY spec/auth-schemes.json spec/auth-schemes.json
+COPY verifier-core verifier-core
+ENV RUSTFLAGS="--remap-path-prefix=/src=/build --remap-path-prefix=/cargo=/cargo-home --remap-path-prefix=/usr/local/rustup=/rustup"
+RUN cargo build --release --locked --offline --target wasm32-unknown-unknown -p evidence-verifier-core \
+ && mkdir /out && cp target/wasm32-unknown-unknown/release/evidence_verifier_core.wasm /out/verifier.wasm
+
+FROM ${NODE_IMAGE} AS ts
+WORKDIR /src
+COPY verifier-ts/package.json verifier-ts/package-lock.json verifier-ts/tsconfig.json ./
+RUN npm ci --ignore-scripts --no-audit --no-fund
+COPY verifier-ts/src src
+RUN npx tsc -p tsconfig.json && mkdir /out && cp dist/index.js /out/verifier.js && cp dist/index.d.ts /out/verifier.d.ts
+
+FROM scratch AS out
+COPY --from=wasm /out/ /
+COPY --from=ts /out/ /

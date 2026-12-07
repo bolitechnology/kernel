@@ -1,0 +1,264 @@
+{
+ "note": "Made by tools/make-native-vectors.ts. Test key; invented data.",
+ "keys": [
+  {
+   "id": "key_test_1",
+   "purpose": "receipt",
+   "algorithm": "ed25519",
+   "public_key": "Tw8mbrYDoOy6xXQIMWU86n3ExfzghGf4kbzrmUM12m4=",
+   "valid_from": "2026-12-01T00:00:00.000Z",
+   "valid_to": null,
+   "revoked_at": null
+  }
+ ],
+ "descriptor": {
+  "id": "money.transfer.v1",
+  "title": "Send payment",
+  "fields": [
+   {
+    "label": "Amount",
+    "pointer": "/amount",
+    "format": "amount",
+    "currency_pointer": "/asset"
+   },
+   {
+    "label": "From",
+    "pointer": "/from"
+   },
+   {
+    "label": "To",
+    "pointer": "/to"
+   }
+  ]
+ },
+ "now": "2026-12-06T12:00:00.000Z",
+ "cases": [
+  {
+   "name": "good",
+   "receipt": {
+    "id": "rcp_1",
+    "body": {
+     "descriptor_sha256": "1856a96c13e87758de5927d1cc68745134ce8d86f047f146bafe4af13b0bfee5",
+     "transaction": {
+      "kind": "transfer",
+      "asset": "USDC",
+      "amount": "250000000",
+      "from": "0xaaaa",
+      "to": "0xbbbb"
+     },
+     "decision": "allowed"
+    },
+    "body_sha256": "5d8645735381637c24663c177bdbd0207338ca8bb468c926563d7d7b56a716dc",
+    "signature": "aUFoMFNtlXf5+SHFBwPxhmKlZzzfpW2oZd5ImH+V8NXblse6+02CAoLwROcBjlobPsarJJif7Xg0TtsIclFUDw==",
+    "signature_alg": "ed25519",
+    "key_id": "key_test_1",
+    "issued_at": "2026-12-06T10:00:00.000Z"
+   },
+   "transaction": {
+    "kind": "transfer",
+    "asset": "USDC",
+    "amount": "250000000",
+    "from": "0xaaaa",
+    "to": "0xbbbb"
+   },
+   "expect": {
+    "valid": true,
+    "reason": null,
+    "lines": [
+     [
+      "Amount",
+      "250000000 USDC"
+     ],
+     [
+      "From",
+      "0xaaaa"
+     ],
+     [
+      "To",
+      "0xbbbb"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "tampered receipt",
+   "receipt": {
+    "id": "rcp_1",
+    "body": {
+     "descriptor_sha256": "1856a96c13e87758de5927d1cc68745134ce8d86f047f146bafe4af13b0bfee5",
+     "transaction": {
+      "kind": "transfer",
+      "asset": "USDC",
+      "amount": "2500000000",
+      "from": "0xaaaa",
+      "to": "0xbbbb"
+     },
+     "decision": "allowed"
+    },
+    "body_sha256": "5d8645735381637c24663c177bdbd0207338ca8bb468c926563d7d7b56a716dc",
+    "signature": "aUFoMFNtlXf5+SHFBwPxhmKlZzzfpW2oZd5ImH+V8NXblse6+02CAoLwROcBjlobPsarJJif7Xg0TtsIclFUDw==",
+    "signature_alg": "ed25519",
+    "key_id": "key_test_1",
+    "issued_at": "2026-12-06T10:00:00.000Z"
+   },
+   "transaction": {
+    "kind": "transfer",
+    "asset": "USDC",
+    "amount": "250000000",
+    "from": "0xaaaa",
+    "to": "0xbbbb"
+   },
+   "expect": {
+    "valid": false,
+    "reason": "receipt",
+    "receipt_reason": "body_hash"
+   }
+  },
+  {
+   "name": "altered amount",
+   "receipt": {
+    "id": "rcp_1",
+    "body": {
+     "descriptor_sha256": "1856a96c13e87758de5927d1cc68745134ce8d86f047f146bafe4af13b0bfee5",
+     "transaction": {
+      "kind": "transfer",
+      "asset": "USDC",
+      "amount": "250000000",
+      "from": "0xaaaa",
+      "to": "0xbbbb"
+     },
+     "decision": "allowed"
+    },
+    "body_sha256": "5d8645735381637c24663c177bdbd0207338ca8bb468c926563d7d7b56a716dc",
+    "signature": "aUFoMFNtlXf5+SHFBwPxhmKlZzzfpW2oZd5ImH+V8NXblse6+02CAoLwROcBjlobPsarJJif7Xg0TtsIclFUDw==",
+    "signature_alg": "ed25519",
+    "key_id": "key_test_1",
+    "issued_at": "2026-12-06T10:00:00.000Z"
+   },
+   "transaction": {
+    "kind": "transfer",
+    "asset": "USDC",
+    "amount": "2500000000",
+    "from": "0xaaaa",
+    "to": "0xbbbb"
+   },
+   "expect": {
+    "valid": false,
+    "reason": "transaction_mismatch"
+   }
+  },
+  {
+   "name": "other descriptor",
+   "receipt": {
+    "id": "rcp_1",
+    "body": {
+     "descriptor_sha256": "1856a96c13e87758de5927d1cc68745134ce8d86f047f146bafe4af13b0bfee5",
+     "transaction": {
+      "kind": "transfer",
+      "asset": "USDC",
+      "amount": "250000000",
+      "from": "0xaaaa",
+      "to": "0xbbbb"
+     },
+     "decision": "allowed"
+    },
+    "body_sha256": "5d8645735381637c24663c177bdbd0207338ca8bb468c926563d7d7b56a716dc",
+    "signature": "aUFoMFNtlXf5+SHFBwPxhmKlZzzfpW2oZd5ImH+V8NXblse6+02CAoLwROcBjlobPsarJJif7Xg0TtsIclFUDw==",
+    "signature_alg": "ed25519",
+    "key_id": "key_test_1",
+    "issued_at": "2026-12-06T10:00:00.000Z"
+   },
+   "transaction": {
+    "kind": "transfer",
+    "asset": "USDC",
+    "amount": "250000000",
+    "from": "0xaaaa",
+    "to": "0xbbbb"
+   },
+   "descriptor": {
+    "id": "money.transfer.v1",
+    "title": "Other",
+    "fields": [
+     {
+      "label": "Amount",
+      "pointer": "/amount",
+      "format": "amount",
+      "currency_pointer": "/asset"
+     },
+     {
+      "label": "From",
+      "pointer": "/from"
+     },
+     {
+      "label": "To",
+      "pointer": "/to"
+     }
+    ]
+   },
+   "expect": {
+    "valid": false,
+    "reason": "descriptor_hash"
+   }
+  },
+  {
+   "name": "unknown key",
+   "receipt": {
+    "id": "rcp_1",
+    "body": {
+     "descriptor_sha256": "1856a96c13e87758de5927d1cc68745134ce8d86f047f146bafe4af13b0bfee5",
+     "transaction": {
+      "kind": "transfer",
+      "asset": "USDC",
+      "amount": "250000000",
+      "from": "0xaaaa",
+      "to": "0xbbbb"
+     },
+     "decision": "allowed"
+    },
+    "body_sha256": "5d8645735381637c24663c177bdbd0207338ca8bb468c926563d7d7b56a716dc",
+    "signature": "aUFoMFNtlXf5+SHFBwPxhmKlZzzfpW2oZd5ImH+V8NXblse6+02CAoLwROcBjlobPsarJJif7Xg0TtsIclFUDw==",
+    "signature_alg": "ed25519",
+    "key_id": "key_other",
+    "issued_at": "2026-12-06T10:00:00.000Z"
+   },
+   "transaction": {
+    "kind": "transfer",
+    "asset": "USDC",
+    "amount": "250000000",
+    "from": "0xaaaa",
+    "to": "0xbbbb"
+   },
+   "expect": {
+    "valid": false,
+    "reason": "receipt",
+    "receipt_reason": "key_known"
+   }
+  }
+ ],
+ "canonicalSamples": [
+  {
+   "name": "sorted keys and nesting",
+   "json": "{\"b\":[1,{\"z\":null,\"a\":true}],\"a\":\"x\"}",
+   "canonical": "{\"a\":\"x\",\"b\":[1,{\"a\":true,\"z\":null}]}",
+   "sha256": "b19526a1396b32e611c90cf39f5438985b37eb7b8a4cd75ddeed70151ef4569f"
+  },
+  {
+   "name": "escapes",
+   "json": "{\"s\":\"quote\\\" slash nl\\n tab\\t ctl\\u0001 del\"}",
+   "canonical": "{\"s\":\"quote\\\" slash nl\\n tab\\t ctl\\u0001 del\"}",
+   "sha256": "b4fc6743c96523818b845a9b767e31579abf04d687452e099f0f251063bcd3ba"
+  },
+  {
+   "name": "unicode kept raw",
+   "json": "{\"é\":\"日本語 😀\",\" \":\"x\"}",
+   "canonical": "{\"é\":\"日本語 😀\",\" \":\"x\"}",
+   "sha256": "23a29c3c198b72c77c0f8143756191dd7541e552345d597b14494a82a5c4e1b9"
+  },
+  {
+   "name": "integers",
+   "json": "{\"n\":-12,\"z\":0,\"big\":9007199254740991}",
+   "canonical": "{\"big\":9007199254740991,\"n\":-12,\"z\":0}",
+   "sha256": "2897726deb747c36b1d367a18770eddb53ee65f3da48b4e33f5ced3c78531f90"
+  }
+ ]
+}

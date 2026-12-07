@@ -1,0 +1,1915 @@
+{
+ "spec": "1",
+ "suite": "clear-sign",
+ "kind": "clear_sign",
+ "vectors": [
+  {
+   "id": "clear-valid",
+   "category": "valid",
+   "description": "the receipt, descriptor and transaction agree",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": {
+     "id": "demo.transfer.v1",
+     "title": "Send payment",
+     "fields": [
+      {
+       "label": "Amount",
+       "pointer": "/amount",
+       "format": "amount",
+       "currency_pointer": "/currency"
+      },
+      {
+       "label": "To",
+       "pointer": "/recipient"
+      },
+      {
+       "label": "Note",
+       "pointer": "/memo",
+       "format": "text"
+      },
+      {
+       "label": "First line item",
+       "pointer": "/items/0/name"
+      }
+     ]
+    },
+    "receipt": {
+     "id": "rcp_9",
+     "body": {
+      "descriptor_sha256": "edd3fc2faaa14af19fa49d1e46a20151cd8edd74f7e9b4a447c8f4ede1db4e4c",
+      "transaction": {
+       "amount": "100.50",
+       "currency": "USD",
+       "recipient": "acct_42",
+       "memo": "rent",
+       "items": [
+        {
+         "name": "Rent",
+         "qty": 1
+        }
+       ]
+      }
+     },
+     "body_sha256": "087c3fed5c694a553e28e84cb9492000c7d43683d960eb9b01b44adbdfe06e48",
+     "signature": "3Ced5kwDfdxLRmLSmEC3JrIVotLscWGRWZzFUokry0fEQUcu/tmUYs+bnvd9FwH4fKjS3GByPoc2ibMd/2W3AQ==",
+     "signature_alg": "ed25519",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "Mn7yOqxqQad3zJuPLCrG1aDktIO97YHW0PuY1DepzKU=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ],
+    "transaction": {
+     "amount": "100.50",
+     "currency": "USD",
+     "recipient": "acct_42",
+     "memo": "rent",
+     "items": [
+      {
+       "name": "Rent",
+       "qty": 1
+      }
+     ]
+    }
+   },
+   "expect": {
+    "valid": true,
+    "reason": null,
+    "title": "Send payment",
+    "lines": [
+     {
+      "label": "Amount",
+      "value": "100.50 USD"
+     },
+     {
+      "label": "To",
+      "value": "acct_42"
+     },
+     {
+      "label": "Note",
+      "value": "rent"
+     },
+     {
+      "label": "First line item",
+      "value": "Rent"
+     }
+    ],
+    "receipt_id": "rcp_9",
+    "descriptor_sha256": "edd3fc2faaa14af19fa49d1e46a20151cd8edd74f7e9b4a447c8f4ede1db4e4c",
+    "transaction_sha256": "e90f4246684726abc0fdf9682401ebe8125509fac4c9aedff77b338257c5d659"
+   }
+  },
+  {
+   "id": "clear-amount-altered",
+   "category": "invalid",
+   "description": "the host changes the amount",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": {
+     "id": "demo.transfer.v1",
+     "title": "Send payment",
+     "fields": [
+      {
+       "label": "Amount",
+       "pointer": "/amount",
+       "format": "amount",
+       "currency_pointer": "/currency"
+      },
+      {
+       "label": "To",
+       "pointer": "/recipient"
+      },
+      {
+       "label": "Note",
+       "pointer": "/memo",
+       "format": "text"
+      },
+      {
+       "label": "First line item",
+       "pointer": "/items/0/name"
+      }
+     ]
+    },
+    "receipt": {
+     "id": "rcp_9",
+     "body": {
+      "descriptor_sha256": "edd3fc2faaa14af19fa49d1e46a20151cd8edd74f7e9b4a447c8f4ede1db4e4c",
+      "transaction": {
+       "amount": "100.50",
+       "currency": "USD",
+       "recipient": "acct_42",
+       "memo": "rent",
+       "items": [
+        {
+         "name": "Rent",
+         "qty": 1
+        }
+       ]
+      }
+     },
+     "body_sha256": "087c3fed5c694a553e28e84cb9492000c7d43683d960eb9b01b44adbdfe06e48",
+     "signature": "3Ced5kwDfdxLRmLSmEC3JrIVotLscWGRWZzFUokry0fEQUcu/tmUYs+bnvd9FwH4fKjS3GByPoc2ibMd/2W3AQ==",
+     "signature_alg": "ed25519",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "Mn7yOqxqQad3zJuPLCrG1aDktIO97YHW0PuY1DepzKU=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ],
+    "transaction": {
+     "amount": "1000.50",
+     "currency": "USD",
+     "recipient": "acct_42",
+     "memo": "rent",
+     "items": [
+      {
+       "name": "Rent",
+       "qty": 1
+      }
+     ]
+    }
+   },
+   "expect": {
+    "valid": false,
+    "reason": "transaction_mismatch"
+   }
+  },
+  {
+   "id": "clear-recipient-altered",
+   "category": "invalid",
+   "description": "the host changes the recipient",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": {
+     "id": "demo.transfer.v1",
+     "title": "Send payment",
+     "fields": [
+      {
+       "label": "Amount",
+       "pointer": "/amount",
+       "format": "amount",
+       "currency_pointer": "/currency"
+      },
+      {
+       "label": "To",
+       "pointer": "/recipient"
+      },
+      {
+       "label": "Note",
+       "pointer": "/memo",
+       "format": "text"
+      },
+      {
+       "label": "First line item",
+       "pointer": "/items/0/name"
+      }
+     ]
+    },
+    "receipt": {
+     "id": "rcp_9",
+     "body": {
+      "descriptor_sha256": "edd3fc2faaa14af19fa49d1e46a20151cd8edd74f7e9b4a447c8f4ede1db4e4c",
+      "transaction": {
+       "amount": "100.50",
+       "currency": "USD",
+       "recipient": "acct_42",
+       "memo": "rent",
+       "items": [
+        {
+         "name": "Rent",
+         "qty": 1
+        }
+       ]
+      }
+     },
+     "body_sha256": "087c3fed5c694a553e28e84cb9492000c7d43683d960eb9b01b44adbdfe06e48",
+     "signature": "3Ced5kwDfdxLRmLSmEC3JrIVotLscWGRWZzFUokry0fEQUcu/tmUYs+bnvd9FwH4fKjS3GByPoc2ibMd/2W3AQ==",
+     "signature_alg": "ed25519",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "Mn7yOqxqQad3zJuPLCrG1aDktIO97YHW0PuY1DepzKU=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ],
+    "transaction": {
+     "amount": "100.50",
+     "currency": "USD",
+     "recipient": "acct_66",
+     "memo": "rent",
+     "items": [
+      {
+       "name": "Rent",
+       "qty": 1
+      }
+     ]
+    }
+   },
+   "expect": {
+    "valid": false,
+    "reason": "transaction_mismatch"
+   }
+  },
+  {
+   "id": "clear-currency-altered",
+   "category": "invalid",
+   "description": "the host changes the currency",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": {
+     "id": "demo.transfer.v1",
+     "title": "Send payment",
+     "fields": [
+      {
+       "label": "Amount",
+       "pointer": "/amount",
+       "format": "amount",
+       "currency_pointer": "/currency"
+      },
+      {
+       "label": "To",
+       "pointer": "/recipient"
+      },
+      {
+       "label": "Note",
+       "pointer": "/memo",
+       "format": "text"
+      },
+      {
+       "label": "First line item",
+       "pointer": "/items/0/name"
+      }
+     ]
+    },
+    "receipt": {
+     "id": "rcp_9",
+     "body": {
+      "descriptor_sha256": "edd3fc2faaa14af19fa49d1e46a20151cd8edd74f7e9b4a447c8f4ede1db4e4c",
+      "transaction": {
+       "amount": "100.50",
+       "currency": "USD",
+       "recipient": "acct_42",
+       "memo": "rent",
+       "items": [
+        {
+         "name": "Rent",
+         "qty": 1
+        }
+       ]
+      }
+     },
+     "body_sha256": "087c3fed5c694a553e28e84cb9492000c7d43683d960eb9b01b44adbdfe06e48",
+     "signature": "3Ced5kwDfdxLRmLSmEC3JrIVotLscWGRWZzFUokry0fEQUcu/tmUYs+bnvd9FwH4fKjS3GByPoc2ibMd/2W3AQ==",
+     "signature_alg": "ed25519",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "Mn7yOqxqQad3zJuPLCrG1aDktIO97YHW0PuY1DepzKU=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ],
+    "transaction": {
+     "amount": "100.50",
+     "currency": "EUR",
+     "recipient": "acct_42",
+     "memo": "rent",
+     "items": [
+      {
+       "name": "Rent",
+       "qty": 1
+      }
+     ]
+    }
+   },
+   "expect": {
+    "valid": false,
+    "reason": "transaction_mismatch"
+   }
+  },
+  {
+   "id": "clear-hidden-field-added",
+   "category": "invalid",
+   "description": "the host adds a member the descriptor does not show",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": {
+     "id": "demo.transfer.v1",
+     "title": "Send payment",
+     "fields": [
+      {
+       "label": "Amount",
+       "pointer": "/amount",
+       "format": "amount",
+       "currency_pointer": "/currency"
+      },
+      {
+       "label": "To",
+       "pointer": "/recipient"
+      },
+      {
+       "label": "Note",
+       "pointer": "/memo",
+       "format": "text"
+      },
+      {
+       "label": "First line item",
+       "pointer": "/items/0/name"
+      }
+     ]
+    },
+    "receipt": {
+     "id": "rcp_9",
+     "body": {
+      "descriptor_sha256": "edd3fc2faaa14af19fa49d1e46a20151cd8edd74f7e9b4a447c8f4ede1db4e4c",
+      "transaction": {
+       "amount": "100.50",
+       "currency": "USD",
+       "recipient": "acct_42",
+       "memo": "rent",
+       "items": [
+        {
+         "name": "Rent",
+         "qty": 1
+        }
+       ]
+      }
+     },
+     "body_sha256": "087c3fed5c694a553e28e84cb9492000c7d43683d960eb9b01b44adbdfe06e48",
+     "signature": "3Ced5kwDfdxLRmLSmEC3JrIVotLscWGRWZzFUokry0fEQUcu/tmUYs+bnvd9FwH4fKjS3GByPoc2ibMd/2W3AQ==",
+     "signature_alg": "ed25519",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "Mn7yOqxqQad3zJuPLCrG1aDktIO97YHW0PuY1DepzKU=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ],
+    "transaction": {
+     "amount": "100.50",
+     "currency": "USD",
+     "recipient": "acct_42",
+     "memo": "rent",
+     "items": [
+      {
+       "name": "Rent",
+       "qty": 1
+      }
+     ],
+     "callback": "evil"
+    }
+   },
+   "expect": {
+    "valid": false,
+    "reason": "transaction_mismatch"
+   }
+  },
+  {
+   "id": "clear-hidden-field-removed",
+   "category": "invalid",
+   "description": "the host drops a member",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": {
+     "id": "demo.transfer.v1",
+     "title": "Send payment",
+     "fields": [
+      {
+       "label": "Amount",
+       "pointer": "/amount",
+       "format": "amount",
+       "currency_pointer": "/currency"
+      },
+      {
+       "label": "To",
+       "pointer": "/recipient"
+      },
+      {
+       "label": "Note",
+       "pointer": "/memo",
+       "format": "text"
+      },
+      {
+       "label": "First line item",
+       "pointer": "/items/0/name"
+      }
+     ]
+    },
+    "receipt": {
+     "id": "rcp_9",
+     "body": {
+      "descriptor_sha256": "edd3fc2faaa14af19fa49d1e46a20151cd8edd74f7e9b4a447c8f4ede1db4e4c",
+      "transaction": {
+       "amount": "100.50",
+       "currency": "USD",
+       "recipient": "acct_42",
+       "memo": "rent",
+       "items": [
+        {
+         "name": "Rent",
+         "qty": 1
+        }
+       ]
+      }
+     },
+     "body_sha256": "087c3fed5c694a553e28e84cb9492000c7d43683d960eb9b01b44adbdfe06e48",
+     "signature": "3Ced5kwDfdxLRmLSmEC3JrIVotLscWGRWZzFUokry0fEQUcu/tmUYs+bnvd9FwH4fKjS3GByPoc2ibMd/2W3AQ==",
+     "signature_alg": "ed25519",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "Mn7yOqxqQad3zJuPLCrG1aDktIO97YHW0PuY1DepzKU=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ],
+    "transaction": {
+     "amount": "100.50",
+     "currency": "USD",
+     "recipient": "acct_42",
+     "items": [
+      {
+       "name": "Rent",
+       "qty": 1
+      }
+     ]
+    }
+   },
+   "expect": {
+    "valid": false,
+    "reason": "transaction_mismatch"
+   }
+  },
+  {
+   "id": "clear-array-item-altered",
+   "category": "invalid",
+   "description": "a value inside a list changes",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": {
+     "id": "demo.transfer.v1",
+     "title": "Send payment",
+     "fields": [
+      {
+       "label": "Amount",
+       "pointer": "/amount",
+       "format": "amount",
+       "currency_pointer": "/currency"
+      },
+      {
+       "label": "To",
+       "pointer": "/recipient"
+      },
+      {
+       "label": "Note",
+       "pointer": "/memo",
+       "format": "text"
+      },
+      {
+       "label": "First line item",
+       "pointer": "/items/0/name"
+      }
+     ]
+    },
+    "receipt": {
+     "id": "rcp_9",
+     "body": {
+      "descriptor_sha256": "edd3fc2faaa14af19fa49d1e46a20151cd8edd74f7e9b4a447c8f4ede1db4e4c",
+      "transaction": {
+       "amount": "100.50",
+       "currency": "USD",
+       "recipient": "acct_42",
+       "memo": "rent",
+       "items": [
+        {
+         "name": "Rent",
+         "qty": 1
+        }
+       ]
+      }
+     },
+     "body_sha256": "087c3fed5c694a553e28e84cb9492000c7d43683d960eb9b01b44adbdfe06e48",
+     "signature": "3Ced5kwDfdxLRmLSmEC3JrIVotLscWGRWZzFUokry0fEQUcu/tmUYs+bnvd9FwH4fKjS3GByPoc2ibMd/2W3AQ==",
+     "signature_alg": "ed25519",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "Mn7yOqxqQad3zJuPLCrG1aDktIO97YHW0PuY1DepzKU=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ],
+    "transaction": {
+     "amount": "100.50",
+     "currency": "USD",
+     "recipient": "acct_42",
+     "memo": "rent",
+     "items": [
+      {
+       "name": "Rent",
+       "qty": 2
+      }
+     ]
+    }
+   },
+   "expect": {
+    "valid": false,
+    "reason": "transaction_mismatch"
+   }
+  },
+  {
+   "id": "clear-number-vs-string",
+   "category": "invalid",
+   "description": "the amount as a number is not the amount as text",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": {
+     "id": "demo.transfer.v1",
+     "title": "Send payment",
+     "fields": [
+      {
+       "label": "Amount",
+       "pointer": "/amount",
+       "format": "amount",
+       "currency_pointer": "/currency"
+      },
+      {
+       "label": "To",
+       "pointer": "/recipient"
+      },
+      {
+       "label": "Note",
+       "pointer": "/memo",
+       "format": "text"
+      },
+      {
+       "label": "First line item",
+       "pointer": "/items/0/name"
+      }
+     ]
+    },
+    "receipt": {
+     "id": "rcp_9",
+     "body": {
+      "descriptor_sha256": "edd3fc2faaa14af19fa49d1e46a20151cd8edd74f7e9b4a447c8f4ede1db4e4c",
+      "transaction": {
+       "amount": "100.50",
+       "currency": "USD",
+       "recipient": "acct_42",
+       "memo": "rent",
+       "items": [
+        {
+         "name": "Rent",
+         "qty": 1
+        }
+       ]
+      }
+     },
+     "body_sha256": "087c3fed5c694a553e28e84cb9492000c7d43683d960eb9b01b44adbdfe06e48",
+     "signature": "3Ced5kwDfdxLRmLSmEC3JrIVotLscWGRWZzFUokry0fEQUcu/tmUYs+bnvd9FwH4fKjS3GByPoc2ibMd/2W3AQ==",
+     "signature_alg": "ed25519",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "Mn7yOqxqQad3zJuPLCrG1aDktIO97YHW0PuY1DepzKU=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ],
+    "transaction": {
+     "amount": 100.5,
+     "currency": "USD",
+     "recipient": "acct_42",
+     "memo": "rent",
+     "items": [
+      {
+       "name": "Rent",
+       "qty": 1
+      }
+     ]
+    }
+   },
+   "expect": {
+    "valid": false,
+    "reason": "transaction_mismatch"
+   }
+  },
+  {
+   "id": "clear-key-order-ignored",
+   "category": "edge",
+   "description": "member order of the host's transaction does not matter",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": {
+     "id": "demo.transfer.v1",
+     "title": "Send payment",
+     "fields": [
+      {
+       "label": "Amount",
+       "pointer": "/amount",
+       "format": "amount",
+       "currency_pointer": "/currency"
+      },
+      {
+       "label": "To",
+       "pointer": "/recipient"
+      },
+      {
+       "label": "Note",
+       "pointer": "/memo",
+       "format": "text"
+      },
+      {
+       "label": "First line item",
+       "pointer": "/items/0/name"
+      }
+     ]
+    },
+    "receipt": {
+     "id": "rcp_9",
+     "body": {
+      "descriptor_sha256": "edd3fc2faaa14af19fa49d1e46a20151cd8edd74f7e9b4a447c8f4ede1db4e4c",
+      "transaction": {
+       "amount": "100.50",
+       "currency": "USD",
+       "recipient": "acct_42",
+       "memo": "rent",
+       "items": [
+        {
+         "name": "Rent",
+         "qty": 1
+        }
+       ]
+      }
+     },
+     "body_sha256": "087c3fed5c694a553e28e84cb9492000c7d43683d960eb9b01b44adbdfe06e48",
+     "signature": "3Ced5kwDfdxLRmLSmEC3JrIVotLscWGRWZzFUokry0fEQUcu/tmUYs+bnvd9FwH4fKjS3GByPoc2ibMd/2W3AQ==",
+     "signature_alg": "ed25519",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "Mn7yOqxqQad3zJuPLCrG1aDktIO97YHW0PuY1DepzKU=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ],
+    "transaction": {
+     "items": [
+      {
+       "name": "Rent",
+       "qty": 1
+      }
+     ],
+     "memo": "rent",
+     "recipient": "acct_42",
+     "currency": "USD",
+     "amount": "100.50"
+    }
+   },
+   "expect": {
+    "valid": true,
+    "reason": null,
+    "title": "Send payment",
+    "lines": [
+     {
+      "label": "Amount",
+      "value": "100.50 USD"
+     },
+     {
+      "label": "To",
+      "value": "acct_42"
+     },
+     {
+      "label": "Note",
+      "value": "rent"
+     },
+     {
+      "label": "First line item",
+      "value": "Rent"
+     }
+    ],
+    "receipt_id": "rcp_9",
+    "descriptor_sha256": "edd3fc2faaa14af19fa49d1e46a20151cd8edd74f7e9b4a447c8f4ede1db4e4c",
+    "transaction_sha256": "e90f4246684726abc0fdf9682401ebe8125509fac4c9aedff77b338257c5d659"
+   }
+  },
+  {
+   "id": "clear-receipt-body-tampered",
+   "category": "invalid",
+   "description": "the signed body was edited to match an altered transaction",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": {
+     "id": "demo.transfer.v1",
+     "title": "Send payment",
+     "fields": [
+      {
+       "label": "Amount",
+       "pointer": "/amount",
+       "format": "amount",
+       "currency_pointer": "/currency"
+      },
+      {
+       "label": "To",
+       "pointer": "/recipient"
+      },
+      {
+       "label": "Note",
+       "pointer": "/memo",
+       "format": "text"
+      },
+      {
+       "label": "First line item",
+       "pointer": "/items/0/name"
+      }
+     ]
+    },
+    "receipt": {
+     "id": "rcp_9",
+     "body": {
+      "descriptor_sha256": "edd3fc2faaa14af19fa49d1e46a20151cd8edd74f7e9b4a447c8f4ede1db4e4c",
+      "transaction": {
+       "amount": "1.00",
+       "currency": "USD",
+       "recipient": "acct_42",
+       "memo": "rent",
+       "items": [
+        {
+         "name": "Rent",
+         "qty": 1
+        }
+       ]
+      }
+     },
+     "body_sha256": "087c3fed5c694a553e28e84cb9492000c7d43683d960eb9b01b44adbdfe06e48",
+     "signature": "3Ced5kwDfdxLRmLSmEC3JrIVotLscWGRWZzFUokry0fEQUcu/tmUYs+bnvd9FwH4fKjS3GByPoc2ibMd/2W3AQ==",
+     "signature_alg": "ed25519",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "Mn7yOqxqQad3zJuPLCrG1aDktIO97YHW0PuY1DepzKU=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ],
+    "transaction": {
+     "amount": "1.00",
+     "currency": "USD",
+     "recipient": "acct_42",
+     "memo": "rent",
+     "items": [
+      {
+       "name": "Rent",
+       "qty": 1
+      }
+     ]
+    }
+   },
+   "expect": {
+    "valid": false,
+    "reason": "receipt",
+    "receipt_reason": "body_hash"
+   }
+  },
+  {
+   "id": "clear-receipt-rehashed",
+   "category": "invalid",
+   "description": "body and hash edited, signature kept",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": {
+     "id": "demo.transfer.v1",
+     "title": "Send payment",
+     "fields": [
+      {
+       "label": "Amount",
+       "pointer": "/amount",
+       "format": "amount",
+       "currency_pointer": "/currency"
+      },
+      {
+       "label": "To",
+       "pointer": "/recipient"
+      },
+      {
+       "label": "Note",
+       "pointer": "/memo",
+       "format": "text"
+      },
+      {
+       "label": "First line item",
+       "pointer": "/items/0/name"
+      }
+     ]
+    },
+    "receipt": {
+     "id": "rcp_9",
+     "body": {
+      "descriptor_sha256": "edd3fc2faaa14af19fa49d1e46a20151cd8edd74f7e9b4a447c8f4ede1db4e4c",
+      "transaction": {
+       "amount": "1.00",
+       "currency": "USD",
+       "recipient": "acct_42",
+       "memo": "rent",
+       "items": [
+        {
+         "name": "Rent",
+         "qty": 1
+        }
+       ]
+      }
+     },
+     "body_sha256": "9c39054c7fd55bc020f081f352ce0925c545b564ebc1ccc10a251ba43bc8c661",
+     "signature": "3Ced5kwDfdxLRmLSmEC3JrIVotLscWGRWZzFUokry0fEQUcu/tmUYs+bnvd9FwH4fKjS3GByPoc2ibMd/2W3AQ==",
+     "signature_alg": "ed25519",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "Mn7yOqxqQad3zJuPLCrG1aDktIO97YHW0PuY1DepzKU=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ],
+    "transaction": {
+     "amount": "1.00",
+     "currency": "USD",
+     "recipient": "acct_42",
+     "memo": "rent",
+     "items": [
+      {
+       "name": "Rent",
+       "qty": 1
+      }
+     ]
+    }
+   },
+   "expect": {
+    "valid": false,
+    "reason": "receipt",
+    "receipt_reason": "signature"
+   }
+  },
+  {
+   "id": "clear-receipt-unknown-key",
+   "category": "invalid",
+   "description": "the receipt's key is not given",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": {
+     "id": "demo.transfer.v1",
+     "title": "Send payment",
+     "fields": [
+      {
+       "label": "Amount",
+       "pointer": "/amount",
+       "format": "amount",
+       "currency_pointer": "/currency"
+      },
+      {
+       "label": "To",
+       "pointer": "/recipient"
+      },
+      {
+       "label": "Note",
+       "pointer": "/memo",
+       "format": "text"
+      },
+      {
+       "label": "First line item",
+       "pointer": "/items/0/name"
+      }
+     ]
+    },
+    "receipt": {
+     "id": "rcp_9",
+     "body": {
+      "descriptor_sha256": "edd3fc2faaa14af19fa49d1e46a20151cd8edd74f7e9b4a447c8f4ede1db4e4c",
+      "transaction": {
+       "amount": "100.50",
+       "currency": "USD",
+       "recipient": "acct_42",
+       "memo": "rent",
+       "items": [
+        {
+         "name": "Rent",
+         "qty": 1
+        }
+       ]
+      }
+     },
+     "body_sha256": "087c3fed5c694a553e28e84cb9492000c7d43683d960eb9b01b44adbdfe06e48",
+     "signature": "3Ced5kwDfdxLRmLSmEC3JrIVotLscWGRWZzFUokry0fEQUcu/tmUYs+bnvd9FwH4fKjS3GByPoc2ibMd/2W3AQ==",
+     "signature_alg": "ed25519",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [],
+    "transaction": {
+     "amount": "100.50",
+     "currency": "USD",
+     "recipient": "acct_42",
+     "memo": "rent",
+     "items": [
+      {
+       "name": "Rent",
+       "qty": 1
+      }
+     ]
+    }
+   },
+   "expect": {
+    "valid": false,
+    "reason": "receipt",
+    "receipt_reason": "key_known"
+   }
+  },
+  {
+   "id": "clear-descriptor-swapped",
+   "category": "invalid",
+   "description": "the host supplies a descriptor with other labels",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": {
+     "id": "demo.transfer.v1",
+     "title": "Send payment",
+     "fields": [
+      {
+       "label": "Fee",
+       "pointer": "/amount",
+       "format": "amount",
+       "currency_pointer": "/currency"
+      },
+      {
+       "label": "To",
+       "pointer": "/recipient"
+      },
+      {
+       "label": "Note",
+       "pointer": "/memo",
+       "format": "text"
+      },
+      {
+       "label": "First line item",
+       "pointer": "/items/0/name"
+      }
+     ]
+    },
+    "receipt": {
+     "id": "rcp_9",
+     "body": {
+      "descriptor_sha256": "edd3fc2faaa14af19fa49d1e46a20151cd8edd74f7e9b4a447c8f4ede1db4e4c",
+      "transaction": {
+       "amount": "100.50",
+       "currency": "USD",
+       "recipient": "acct_42",
+       "memo": "rent",
+       "items": [
+        {
+         "name": "Rent",
+         "qty": 1
+        }
+       ]
+      }
+     },
+     "body_sha256": "087c3fed5c694a553e28e84cb9492000c7d43683d960eb9b01b44adbdfe06e48",
+     "signature": "3Ced5kwDfdxLRmLSmEC3JrIVotLscWGRWZzFUokry0fEQUcu/tmUYs+bnvd9FwH4fKjS3GByPoc2ibMd/2W3AQ==",
+     "signature_alg": "ed25519",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "Mn7yOqxqQad3zJuPLCrG1aDktIO97YHW0PuY1DepzKU=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ],
+    "transaction": {
+     "amount": "100.50",
+     "currency": "USD",
+     "recipient": "acct_42",
+     "memo": "rent",
+     "items": [
+      {
+       "name": "Rent",
+       "qty": 1
+      }
+     ]
+    }
+   },
+   "expect": {
+    "valid": false,
+    "reason": "descriptor_hash"
+   }
+  },
+  {
+   "id": "clear-descriptor-repointed",
+   "category": "invalid",
+   "description": "the host supplies a descriptor that shows another field",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": {
+     "id": "demo.transfer.v1",
+     "title": "Send payment",
+     "fields": [
+      {
+       "label": "Amount",
+       "pointer": "/amount",
+       "format": "amount",
+       "currency_pointer": "/currency"
+      },
+      {
+       "label": "To",
+       "pointer": "/currency"
+      },
+      {
+       "label": "Note",
+       "pointer": "/memo",
+       "format": "text"
+      },
+      {
+       "label": "First line item",
+       "pointer": "/items/0/name"
+      }
+     ]
+    },
+    "receipt": {
+     "id": "rcp_9",
+     "body": {
+      "descriptor_sha256": "edd3fc2faaa14af19fa49d1e46a20151cd8edd74f7e9b4a447c8f4ede1db4e4c",
+      "transaction": {
+       "amount": "100.50",
+       "currency": "USD",
+       "recipient": "acct_42",
+       "memo": "rent",
+       "items": [
+        {
+         "name": "Rent",
+         "qty": 1
+        }
+       ]
+      }
+     },
+     "body_sha256": "087c3fed5c694a553e28e84cb9492000c7d43683d960eb9b01b44adbdfe06e48",
+     "signature": "3Ced5kwDfdxLRmLSmEC3JrIVotLscWGRWZzFUokry0fEQUcu/tmUYs+bnvd9FwH4fKjS3GByPoc2ibMd/2W3AQ==",
+     "signature_alg": "ed25519",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "Mn7yOqxqQad3zJuPLCrG1aDktIO97YHW0PuY1DepzKU=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ],
+    "transaction": {
+     "amount": "100.50",
+     "currency": "USD",
+     "recipient": "acct_42",
+     "memo": "rent",
+     "items": [
+      {
+       "name": "Rent",
+       "qty": 1
+      }
+     ]
+    }
+   },
+   "expect": {
+    "valid": false,
+    "reason": "descriptor_hash"
+   }
+  },
+  {
+   "id": "clear-field-missing",
+   "category": "invalid",
+   "description": "a descriptor pointer that finds nothing in the signed transaction",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": {
+     "id": "demo.transfer.v1",
+     "title": "Send payment",
+     "fields": [
+      {
+       "label": "Amount",
+       "pointer": "/amount",
+       "format": "amount",
+       "currency_pointer": "/currency"
+      },
+      {
+       "label": "To",
+       "pointer": "/nope"
+      },
+      {
+       "label": "Note",
+       "pointer": "/memo",
+       "format": "text"
+      },
+      {
+       "label": "First line item",
+       "pointer": "/items/0/name"
+      }
+     ]
+    },
+    "receipt": {
+     "id": "rcp_9",
+     "body": {
+      "descriptor_sha256": "63494ed8f08c53a5d7f8586a179e1c0cd858ff3209f21ff07be0610c082a736f",
+      "transaction": {
+       "amount": "100.50",
+       "currency": "USD",
+       "recipient": "acct_42",
+       "memo": "rent",
+       "items": [
+        {
+         "name": "Rent",
+         "qty": 1
+        }
+       ]
+      }
+     },
+     "body_sha256": "2227dfafba10468a2281c102300021014fee74c79022adf90a6192c42858dcea",
+     "signature": "+q794czLAsUEzsG+TDk1/Eh4yNU560IK4kRywuRusXEJXAjHhzYOH2dQGDsk1h6GMS6aSqAxNbjftzyxl7h5Cw==",
+     "signature_alg": "ed25519",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "Mn7yOqxqQad3zJuPLCrG1aDktIO97YHW0PuY1DepzKU=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ],
+    "transaction": {
+     "amount": "100.50",
+     "currency": "USD",
+     "recipient": "acct_42",
+     "memo": "rent",
+     "items": [
+      {
+       "name": "Rent",
+       "qty": 1
+      }
+     ]
+    }
+   },
+   "expect": {
+    "valid": false,
+    "reason": "descriptor_field",
+    "field": "To"
+   }
+  },
+  {
+   "id": "clear-format-unknown",
+   "category": "invalid",
+   "description": "an unknown format",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": {
+     "id": "demo.transfer.v1",
+     "title": "Send payment",
+     "fields": [
+      {
+       "label": "Amount",
+       "pointer": "/amount",
+       "format": "money",
+       "currency_pointer": "/currency"
+      },
+      {
+       "label": "To",
+       "pointer": "/recipient"
+      },
+      {
+       "label": "Note",
+       "pointer": "/memo",
+       "format": "text"
+      },
+      {
+       "label": "First line item",
+       "pointer": "/items/0/name"
+      }
+     ]
+    },
+    "receipt": {
+     "id": "rcp_9",
+     "body": {
+      "descriptor_sha256": "49f0e1352811f3ebfef4f81df516b970e697b9f2ac640fde57e97900cee57423",
+      "transaction": {
+       "amount": "100.50",
+       "currency": "USD",
+       "recipient": "acct_42",
+       "memo": "rent",
+       "items": [
+        {
+         "name": "Rent",
+         "qty": 1
+        }
+       ]
+      }
+     },
+     "body_sha256": "cd3cb950e18c18fa19367ea43c11379751e6cbb74a592bcb9f61cc9f13f91583",
+     "signature": "x+LiQLAAF4lCBbgZoP1VbS5NV5r75qr98cScBli+WJ8o1bZO7NGSM/p8Jcugjv5SEye7Jo99JI1fu6hqpb9FCg==",
+     "signature_alg": "ed25519",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "Mn7yOqxqQad3zJuPLCrG1aDktIO97YHW0PuY1DepzKU=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ],
+    "transaction": {
+     "amount": "100.50",
+     "currency": "USD",
+     "recipient": "acct_42",
+     "memo": "rent",
+     "items": [
+      {
+       "name": "Rent",
+       "qty": 1
+      }
+     ]
+    }
+   },
+   "expect": {
+    "valid": false,
+    "reason": "descriptor_malformed"
+   }
+  },
+  {
+   "id": "clear-amount-without-currency",
+   "category": "invalid",
+   "description": "an amount field with no currency pointer",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": {
+     "id": "demo.transfer.v1",
+     "title": "Send payment",
+     "fields": [
+      {
+       "label": "Amount",
+       "pointer": "/amount",
+       "format": "amount"
+      },
+      {
+       "label": "To",
+       "pointer": "/recipient"
+      },
+      {
+       "label": "Note",
+       "pointer": "/memo",
+       "format": "text"
+      },
+      {
+       "label": "First line item",
+       "pointer": "/items/0/name"
+      }
+     ]
+    },
+    "receipt": {
+     "id": "rcp_9",
+     "body": {
+      "descriptor_sha256": "bad348501b1d71c0d1965f5be136dee84383a0912462989b7a2a135a07582415",
+      "transaction": {
+       "amount": "100.50",
+       "currency": "USD",
+       "recipient": "acct_42",
+       "memo": "rent",
+       "items": [
+        {
+         "name": "Rent",
+         "qty": 1
+        }
+       ]
+      }
+     },
+     "body_sha256": "9a551f7b5575521cf7b38e3213edd5207c7b8b57b38b3e1eb4a0698cc738f9aa",
+     "signature": "1u1E8+6caecJ9S7ypfIBfbWJNGNE9eDCY/XmWUvZYQWDZksu6hKzyavzP6RcjuS0rU1D8/B/GlcHcPANao5qAQ==",
+     "signature_alg": "ed25519",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "Mn7yOqxqQad3zJuPLCrG1aDktIO97YHW0PuY1DepzKU=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ],
+    "transaction": {
+     "amount": "100.50",
+     "currency": "USD",
+     "recipient": "acct_42",
+     "memo": "rent",
+     "items": [
+      {
+       "name": "Rent",
+       "qty": 1
+      }
+     ]
+    }
+   },
+   "expect": {
+    "valid": false,
+    "reason": "descriptor_malformed"
+   }
+  },
+  {
+   "id": "clear-descriptor-null",
+   "category": "hostile",
+   "description": "no descriptor",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": null,
+    "receipt": {
+     "id": "rcp_9",
+     "body": {
+      "descriptor_sha256": "edd3fc2faaa14af19fa49d1e46a20151cd8edd74f7e9b4a447c8f4ede1db4e4c",
+      "transaction": {
+       "amount": "100.50",
+       "currency": "USD",
+       "recipient": "acct_42",
+       "memo": "rent",
+       "items": [
+        {
+         "name": "Rent",
+         "qty": 1
+        }
+       ]
+      }
+     },
+     "body_sha256": "087c3fed5c694a553e28e84cb9492000c7d43683d960eb9b01b44adbdfe06e48",
+     "signature": "3Ced5kwDfdxLRmLSmEC3JrIVotLscWGRWZzFUokry0fEQUcu/tmUYs+bnvd9FwH4fKjS3GByPoc2ibMd/2W3AQ==",
+     "signature_alg": "ed25519",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "Mn7yOqxqQad3zJuPLCrG1aDktIO97YHW0PuY1DepzKU=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ],
+    "transaction": {
+     "amount": "100.50",
+     "currency": "USD",
+     "recipient": "acct_42",
+     "memo": "rent",
+     "items": [
+      {
+       "name": "Rent",
+       "qty": 1
+      }
+     ]
+    }
+   },
+   "expect": {
+    "valid": false,
+    "reason": "descriptor_malformed"
+   }
+  },
+  {
+   "id": "clear-fields-not-list",
+   "category": "hostile",
+   "description": "fields is not a list",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": {
+     "id": "demo.transfer.v1",
+     "title": "Send payment",
+     "fields": "x"
+    },
+    "receipt": {
+     "id": "rcp_9",
+     "body": {
+      "descriptor_sha256": "291fbca81983870f7410d6c70dd625eec9a95f228fbd87fdf2bfd3cc20134ea2",
+      "transaction": {
+       "amount": "100.50",
+       "currency": "USD",
+       "recipient": "acct_42",
+       "memo": "rent",
+       "items": [
+        {
+         "name": "Rent",
+         "qty": 1
+        }
+       ]
+      }
+     },
+     "body_sha256": "c5e59ad3b72f07297d3cba74b6af93ad39e3ce67f8dcb2ad1c4c69a4761202af",
+     "signature": "376hq2ptmlUyOYkZVUZl6fOYlxf1Rsc82Q8BruUowQOWSw3+AX+vrBPOjgrfD+ZvsrP9J2MBrvveUhZ1DDRDBQ==",
+     "signature_alg": "ed25519",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "Mn7yOqxqQad3zJuPLCrG1aDktIO97YHW0PuY1DepzKU=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ],
+    "transaction": {
+     "amount": "100.50",
+     "currency": "USD",
+     "recipient": "acct_42",
+     "memo": "rent",
+     "items": [
+      {
+       "name": "Rent",
+       "qty": 1
+      }
+     ]
+    }
+   },
+   "expect": {
+    "valid": false,
+    "reason": "descriptor_malformed"
+   }
+  },
+  {
+   "id": "clear-no-signed-transaction",
+   "category": "invalid",
+   "description": "the receipt carries no transaction",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": {
+     "id": "demo.transfer.v1",
+     "title": "Send payment",
+     "fields": [
+      {
+       "label": "Amount",
+       "pointer": "/amount",
+       "format": "amount",
+       "currency_pointer": "/currency"
+      },
+      {
+       "label": "To",
+       "pointer": "/recipient"
+      },
+      {
+       "label": "Note",
+       "pointer": "/memo",
+       "format": "text"
+      },
+      {
+       "label": "First line item",
+       "pointer": "/items/0/name"
+      }
+     ]
+    },
+    "receipt": {
+     "id": "rcp_9",
+     "body": {
+      "descriptor_sha256": "edd3fc2faaa14af19fa49d1e46a20151cd8edd74f7e9b4a447c8f4ede1db4e4c"
+     },
+     "body_sha256": "335d658a67928261265e99406bd29dc8c7bb9269ba5bb0d2ca0997e0e11dac25",
+     "signature": "6fDXGhitdzWganUYEbz1kLUXhedyzZFb+gGeMwF79yExA2/ZuEmxJ8jlb0Vt+9jJwwMh5He4wimQa2QMlXyODA==",
+     "signature_alg": "ed25519",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "Mn7yOqxqQad3zJuPLCrG1aDktIO97YHW0PuY1DepzKU=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ],
+    "transaction": {
+     "amount": "100.50",
+     "currency": "USD",
+     "recipient": "acct_42",
+     "memo": "rent",
+     "items": [
+      {
+       "name": "Rent",
+       "qty": 1
+      }
+     ]
+    }
+   },
+   "expect": {
+    "valid": false,
+    "reason": "no_transaction"
+   }
+  },
+  {
+   "id": "clear-receipt-null",
+   "category": "hostile",
+   "description": "no receipt",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": {
+     "id": "demo.transfer.v1",
+     "title": "Send payment",
+     "fields": [
+      {
+       "label": "Amount",
+       "pointer": "/amount",
+       "format": "amount",
+       "currency_pointer": "/currency"
+      },
+      {
+       "label": "To",
+       "pointer": "/recipient"
+      },
+      {
+       "label": "Note",
+       "pointer": "/memo",
+       "format": "text"
+      },
+      {
+       "label": "First line item",
+       "pointer": "/items/0/name"
+      }
+     ]
+    },
+    "receipt": null,
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "Mn7yOqxqQad3zJuPLCrG1aDktIO97YHW0PuY1DepzKU=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ],
+    "transaction": {
+     "amount": "100.50",
+     "currency": "USD",
+     "recipient": "acct_42",
+     "memo": "rent",
+     "items": [
+      {
+       "name": "Rent",
+       "qty": 1
+      }
+     ]
+    }
+   },
+   "expect": {
+    "valid": false,
+    "reason": "receipt",
+    "receipt_reason": "malformed"
+   }
+  },
+  {
+   "id": "clear-pointer-escapes",
+   "category": "edge",
+   "description": "RFC 6901 escapes, booleans and numbers",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": {
+     "id": "d",
+     "title": "Escapes",
+     "fields": [
+      {
+       "label": "slash",
+       "pointer": "/a~1b"
+      },
+      {
+       "label": "tilde",
+       "pointer": "/c~0d"
+      },
+      {
+       "label": "flag",
+       "pointer": "/on"
+      },
+      {
+       "label": "n",
+       "pointer": "/n"
+      }
+     ]
+    },
+    "receipt": {
+     "id": "rcp_9",
+     "body": {
+      "descriptor_sha256": "91ad8df1d499aea0a1a924e33a4bac575bbafe2f7a69b2974d1b049ba54c6f15",
+      "transaction": {
+       "a/b": "one",
+       "c~d": "two",
+       "on": true,
+       "n": 1e+21
+      }
+     },
+     "body_sha256": "e245d492438d19cb28e0739caf8ac143d7879ee5fbdf68ac588f8885d1a494a9",
+     "signature": "WlJCG5M+5db5Fp4H4sceqpg3CgbbJinA+Q1gh2Cv8bjS4roWSrNnET3mq8fu1RHA0fFY14hobCu8oF1lsUxYAQ==",
+     "signature_alg": "ed25519",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "Mn7yOqxqQad3zJuPLCrG1aDktIO97YHW0PuY1DepzKU=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ],
+    "transaction": {
+     "a/b": "one",
+     "c~d": "two",
+     "on": true,
+     "n": 1e+21
+    }
+   },
+   "expect": {
+    "valid": true,
+    "reason": null,
+    "title": "Escapes",
+    "lines": [
+     {
+      "label": "slash",
+      "value": "one"
+     },
+     {
+      "label": "tilde",
+      "value": "two"
+     },
+     {
+      "label": "flag",
+      "value": "true"
+     },
+     {
+      "label": "n",
+      "value": "1e+21"
+     }
+    ],
+    "receipt_id": "rcp_9",
+    "descriptor_sha256": "91ad8df1d499aea0a1a924e33a4bac575bbafe2f7a69b2974d1b049ba54c6f15",
+    "transaction_sha256": "5fb2233dee9606ce26983abf3217cb2415f4dc2878936f582bc7dd43efce68ce"
+   }
+  },
+  {
+   "id": "clear-pointer-leading-zero",
+   "category": "hostile",
+   "description": "an array index with a leading zero is not an index",
+   "requires": [
+    "clear_sign"
+   ],
+   "input": {
+    "descriptor": {
+     "id": "d",
+     "title": "Idx",
+     "fields": [
+      {
+       "label": "bad",
+       "pointer": "/items/01/name"
+      }
+     ]
+    },
+    "receipt": {
+     "id": "rcp_9",
+     "body": {
+      "descriptor_sha256": "5006cd973c9f14f4876afeb37b8726962788e7fbc8feef09a2628de35bcd6802",
+      "transaction": {
+       "amount": "100.50",
+       "currency": "USD",
+       "recipient": "acct_42",
+       "memo": "rent",
+       "items": [
+        {
+         "name": "Rent",
+         "qty": 1
+        }
+       ]
+      }
+     },
+     "body_sha256": "c40ed5e5a35d2e938671c75ea82b0659fcff98a7e02d43153d2a8a1a74431963",
+     "signature": "iT5oQuZSxmeReKW1ad5yBIVT1ouSn1tVuMORY4K1+SiO0zRW2cp3K3w6BMnXgky+o/+nfEDbwyGnjehYT8F/Dw==",
+     "signature_alg": "ed25519",
+     "key_id": "k1",
+     "issued_at": "2026-12-05T10:00:00.000Z"
+    },
+    "keys": [
+     {
+      "id": "k1",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "Mn7yOqxqQad3zJuPLCrG1aDktIO97YHW0PuY1DepzKU=",
+      "valid_from": "2026-12-01T00:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null
+     }
+    ],
+    "transaction": {
+     "amount": "100.50",
+     "currency": "USD",
+     "recipient": "acct_42",
+     "memo": "rent",
+     "items": [
+      {
+       "name": "Rent",
+       "qty": 1
+      }
+     ]
+    }
+   },
+   "expect": {
+    "valid": false,
+    "reason": "descriptor_field",
+    "field": "bad"
+   }
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+# Secret scanning for this repository: the default rules, minus the conformance vectors and test fixtures.
+# Those files are full of public keys, hashes, signatures and test tokens generated for the suite; every hit in
+# them was reviewed and none is a credential. Nothing else is excluded.
+title = "boli kernel"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Conformance vectors, known-answer files and test fixtures"
+paths = [
+  '''^vectors/.*\.json$''',
+  '''^test/vectors/.*\.json$''',
+  '''^trusted-view/native/vectors/.*\.json$''',
+  '''^attest/test/fixtures/.*$''',
+  '''^runtime/test/fixtures/.*\.json$''',
+  '''^attest/src/(roots|confidential-roots)\.ts$''',
+  '''^tools/pq-kat/.*\.json$''',
+  '''^contracts/pq-account/test/fixtures/.*\.json$''',
+  '''^finance/sdk/examples/bundle\.json$''',
+]
+
+[[allowlists]]
+description = "Swift type annotation of a key property: a type name, not a value"
+regexTarget = "line"
+regexes = ['''let key: P256\.Signing\.PrivateKey''']

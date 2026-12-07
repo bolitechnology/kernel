@@ -1,0 +1,318 @@
+{
+ "spec": "1",
+ "suite": "canonical",
+ "kind": "canonical",
+ "vectors": [
+  {
+   "id": "canon-sort",
+   "category": "valid",
+   "description": "members sort, whitespace goes",
+   "input": {
+    "json": " { \"b\" : 1 , \"a\" : [ true , null , \"x\" ] , \"c\" : { \"z\" : 0 , \"y\" : \"é\" } } "
+   },
+   "expect": {
+    "canonical": "{\"a\":[true,null,\"x\"],\"b\":1,\"c\":{\"y\":\"é\",\"z\":0}}",
+    "sha256": "adbe1d14b50d255d4e48fa81425a61bcc366b975ccca12dc884650916cf035fb"
+   }
+  },
+  {
+   "id": "canon-rfc8785-sort",
+   "category": "valid",
+   "description": "RFC 8785 member order is by UTF-16 code unit",
+   "input": {
+    "json": "{\"\\u20ac\":\"Euro Sign\",\"\\r\":\"Carriage Return\",\"\\ufb33\":\"Hebrew Letter Dalet With Dagesh\",\"1\":\"One\",\"\\ud83d\\ude00\":\"Emoji\",\"\\u0080\":\"Control\",\"\\u00f6\":\"Latin Small Letter O With Diaeresis\"}"
+   },
+   "expect": {
+    "canonical": "{\"\\r\":\"Carriage Return\",\"1\":\"One\",\"\":\"Control\",\"ö\":\"Latin Small Letter O With Diaeresis\",\"€\":\"Euro Sign\",\"😀\":\"Emoji\",\"דּ\":\"Hebrew Letter Dalet With Dagesh\"}",
+    "sha256": "1e8c3e92f238849d50410dbb84b2345288bc4efd9bf16181b78a85d1da5443d8"
+   }
+  },
+  {
+   "id": "canon-numbers",
+   "category": "valid",
+   "description": "numbers as ECMAScript writes them",
+   "input": {
+    "json": "[1e21,1.5,-0,100,0.1,5e-7,1e-7,123456789012345680000,4.35,0.000001,1E3,0e0,-1.5e-9,1.7976931348623157e308,5e-324]"
+   },
+   "expect": {
+    "canonical": "[1e+21,1.5,0,100,0.1,5e-7,1e-7,123456789012345680000,4.35,0.000001,1000,0,-1.5e-9,1.7976931348623157e+308,5e-324]",
+    "sha256": "2f10eca9a5d11b9f9e783d4b0ab95a04f4f994457aa9c9d69a517e5fc362efb4"
+   }
+  },
+  {
+   "id": "canon-big-integers",
+   "category": "edge",
+   "description": "integers past 2^53 round as a double does",
+   "input": {
+    "json": "[9007199254740991,9007199254740993,18446744073709551615,-9223372036854775808,1000000000000000000000000000000]"
+   },
+   "expect": {
+    "canonical": "[9007199254740991,9007199254740992,18446744073709552000,-9223372036854776000,1e+30]",
+    "sha256": "a5617dbd349673402a4967d63dbcc26f69cd43b17efa8e76fb676c423a8626c5"
+   }
+  },
+  {
+   "id": "canon-strings-escapes",
+   "category": "valid",
+   "description": "control characters and quotes",
+   "input": {
+    "json": "[\"a\\nb\",\"\\u000f\",\"\\u0000\",\"\\\"\\\\\\/\",\"\\b\\f\\r\\t\",\"\\u007f\",\"\\u2028\\u2029\"]"
+   },
+   "expect": {
+    "canonical": "[\"a\\nb\",\"\\u000f\",\"\\u0000\",\"\\\"\\\\/\",\"\\b\\f\\r\\t\",\"\",\"  \"]",
+    "sha256": "eb192c6530775429196f5e7ee8045f3b6328b338a9f1f7f0046ee8947228d509"
+   }
+  },
+  {
+   "id": "canon-unicode-raw",
+   "category": "valid",
+   "description": "non-ASCII is written as itself",
+   "input": {
+    "json": "[\"€\",\"é\",\"😀\",\"דּ\"]"
+   },
+   "expect": {
+    "canonical": "[\"€\",\"é\",\"😀\",\"דּ\"]",
+    "sha256": "7f46d5955f51519d792e281dada83db957119a0ea150858f0303af12bbc99e65"
+   }
+  },
+  {
+   "id": "canon-surrogate-pair-escape",
+   "category": "edge",
+   "description": "an escaped surrogate pair is the same text as the character",
+   "input": {
+    "json": "{\"k\":\"\\ud83d\\ude00\"}"
+   },
+   "expect": {
+    "canonical": "{\"k\":\"😀\"}",
+    "sha256": "f073f1f05c0a1e01bf604e8ec5f389a64fdeb334e00f9456008269e852b1ff4a"
+   }
+  },
+  {
+   "id": "canon-duplicate-members",
+   "category": "edge",
+   "description": "the last duplicate member wins",
+   "input": {
+    "json": "{\"a\":1,\"a\":2,\"b\":3,\"a\":4}"
+   },
+   "expect": {
+    "canonical": "{\"a\":4,\"b\":3}",
+    "sha256": "4abaf9c409501ce915f7d0f4fcb4e6edba2136a29a811058f98e5dcf18916fbc"
+   }
+  },
+  {
+   "id": "canon-empty",
+   "category": "valid",
+   "description": "empty containers",
+   "input": {
+    "json": "{\"a\":{},\"b\":[],\"c\":\"\"}"
+   },
+   "expect": {
+    "canonical": "{\"a\":{},\"b\":[],\"c\":\"\"}",
+    "sha256": "e052004170cc85d084722ffe760c499548014bfdbdf5275548b688255770dfc2"
+   }
+  },
+  {
+   "id": "canon-scalars",
+   "category": "valid",
+   "description": "bare scalars",
+   "input": {
+    "json": "null"
+   },
+   "expect": {
+    "canonical": "null",
+    "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+   }
+  },
+  {
+   "id": "canon-nested",
+   "category": "valid",
+   "description": "nested arrays keep their order",
+   "input": {
+    "json": "[[3,2,1],{\"b\":[{\"d\":1,\"c\":2}],\"a\":null}]"
+   },
+   "expect": {
+    "canonical": "[[3,2,1],{\"a\":null,\"b\":[{\"c\":2,\"d\":1}]}]",
+    "sha256": "535f943dd81e0bc555a03a44e38b97818f794f795f9b348b7ea94dc8fc90bb5e"
+   }
+  },
+  {
+   "id": "canon-key-escapes",
+   "category": "edge",
+   "description": "member names are escaped like strings",
+   "input": {
+    "json": "{\"a\\\"b\":1,\"a\\\\b\":2,\"\\n\":3}"
+   },
+   "expect": {
+    "canonical": "{\"\\n\":3,\"a\\\"b\":1,\"a\\\\b\":2}",
+    "sha256": "db91242a4a05b54a3d0d4191eec948e09e77ed404aa1bc905baa8e41645ab4f9"
+   }
+  },
+  {
+   "id": "canon-minus-zero",
+   "category": "edge",
+   "description": "negative zero is written as 0",
+   "input": {
+    "json": "[-0,-0.0,0.0]"
+   },
+   "expect": {
+    "canonical": "[0,0,0]",
+    "sha256": "2a08979e8002252124e861b2816490b04fe03b6b779f9287fb7c25652bbc4052"
+   }
+  },
+  {
+   "id": "canon-exponent-forms",
+   "category": "edge",
+   "description": "exponent forms normalise",
+   "input": {
+    "json": "[1e0,1e1,1e20,1e22,1.5e300,2.5e-10,123e-20]"
+   },
+   "expect": {
+    "canonical": "[1,10,100000000000000000000,1e+22,1.5e+300,2.5e-10,1.23e-18]",
+    "sha256": "4e734190d42c4e7e2cbb4788aa3baa2f1d2bd01aa60c17d113fb3cabbe262159"
+   }
+  },
+  {
+   "id": "hostile-trailing-comma",
+   "category": "hostile",
+   "description": "a trailing comma is not JSON",
+   "input": {
+    "json": "[1,2,]"
+   },
+   "expect": {
+    "error": "malformed"
+   }
+  },
+  {
+   "id": "hostile-truncated",
+   "category": "hostile",
+   "description": "truncated text",
+   "input": {
+    "json": "{\"a\":[1,"
+   },
+   "expect": {
+    "error": "malformed"
+   }
+  },
+  {
+   "id": "hostile-nan",
+   "category": "hostile",
+   "description": "NaN is not JSON",
+   "input": {
+    "json": "[NaN]"
+   },
+   "expect": {
+    "error": "malformed"
+   }
+  },
+  {
+   "id": "hostile-infinity-literal",
+   "category": "hostile",
+   "description": "Infinity is not JSON",
+   "input": {
+    "json": "[Infinity]"
+   },
+   "expect": {
+    "error": "malformed"
+   }
+  },
+  {
+   "id": "hostile-number-out-of-range",
+   "category": "hostile",
+   "description": "a number that overflows a double",
+   "input": {
+    "json": "[1e400]"
+   },
+   "expect": {
+    "error": "malformed"
+   }
+  },
+  {
+   "id": "hostile-leading-zero",
+   "category": "hostile",
+   "description": "a leading zero is not JSON",
+   "input": {
+    "json": "[01]"
+   },
+   "expect": {
+    "error": "malformed"
+   }
+  },
+  {
+   "id": "hostile-single-quotes",
+   "category": "hostile",
+   "description": "single quotes are not JSON",
+   "input": {
+    "json": "{'a':1}"
+   },
+   "expect": {
+    "error": "malformed"
+   }
+  },
+  {
+   "id": "hostile-bom",
+   "category": "hostile",
+   "description": "a byte order mark before the text",
+   "input": {
+    "json": "﻿{}"
+   },
+   "expect": {
+    "error": "malformed"
+   }
+  },
+  {
+   "id": "hostile-comment",
+   "category": "hostile",
+   "description": "comments are not JSON",
+   "input": {
+    "json": "[1/*x*/]"
+   },
+   "expect": {
+    "error": "malformed"
+   }
+  },
+  {
+   "id": "hostile-raw-newline-in-string",
+   "category": "hostile",
+   "description": "an unescaped control character in a string",
+   "input": {
+    "json": "[\"a\nb\"]"
+   },
+   "expect": {
+    "error": "malformed"
+   }
+  },
+  {
+   "id": "hostile-empty-text",
+   "category": "hostile",
+   "description": "no text at all",
+   "input": {
+    "json": ""
+   },
+   "expect": {
+    "error": "malformed"
+   }
+  },
+  {
+   "id": "hostile-trailing-garbage",
+   "category": "hostile",
+   "description": "text after the value",
+   "input": {
+    "json": "{} x"
+   },
+   "expect": {
+    "error": "malformed"
+   }
+  },
+  {
+   "id": "hostile-hex-number",
+   "category": "hostile",
+   "description": "hex is not JSON",
+   "input": {
+    "json": "[0x10]"
+   },
+   "expect": {
+    "error": "malformed"
+   }
+  }
+ ]
+}

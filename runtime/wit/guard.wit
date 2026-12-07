@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+package measured-runtime:guard@1.0.0;
+
+/// The policy guard. It imports nothing: no clock, no network, no files, no randomness.
+/// Every answer is a function of the input text alone, so anyone can run it again and compare.
+world guard {
+  /// Runs one operation (`decide`, `signing_request`, `about`) on JSON text and returns JSON text.
+  export run: func(kind: string, input: string) -> string;
+}

@@ -1,0 +1,1245 @@
+{
+ "spec": "1",
+ "suite": "state-ledger",
+ "kind": "state_ledger",
+ "vectors": [
+  {
+   "id": "ledger-empty",
+   "category": "valid",
+   "description": "no records",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1,
+     "signer_key": "signer"
+    },
+    "records": [],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": true,
+    "records": 0,
+    "first_bad": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "ledger-one-time",
+   "category": "valid",
+   "description": "reserve, then used from the signer's attestation",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "reserved",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "JZppKFoVTFJ8xvqAutq2qxPd0LweBaBbL74Mn8hSKwUwJeIHl2EFxAjL21kqBNoQgwJpC3rTnKmGWu0zzdi+AQ=="
+     },
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "used",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "signer",
+      "attestation": "KkzC9JqwwskS4kc/nMloZYtFOg0dBiOzBuwJj+cYjle2hjFNuL79PuK2K+c8xR11N5GsFsdeAVkLFtzSY23uCg=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": true,
+    "records": 2,
+    "first_bad": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "ledger-retry-reserve",
+   "category": "valid",
+   "description": "the same request reserves the same index twice (a retry)",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "reserved",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "JZppKFoVTFJ8xvqAutq2qxPd0LweBaBbL74Mn8hSKwUwJeIHl2EFxAjL21kqBNoQgwJpC3rTnKmGWu0zzdi+AQ=="
+     },
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "reserved",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "JZppKFoVTFJ8xvqAutq2qxPd0LweBaBbL74Mn8hSKwUwJeIHl2EFxAjL21kqBNoQgwJpC3rTnKmGWu0zzdi+AQ=="
+     },
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "used",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "signer",
+      "attestation": "KkzC9JqwwskS4kc/nMloZYtFOg0dBiOzBuwJj+cYjle2hjFNuL79PuK2K+c8xR11N5GsFsdeAVkLFtzSY23uCg=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": true,
+    "records": 3,
+    "first_bad": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "ledger-stateful-sequence",
+   "category": "valid",
+   "description": "three indices of a many-use key, in order",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1024,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "reserved",
+      "request_sha256": "1cb37a2af756fc13d505f57d2f8ccc95fc3e60af4452707f5a18dc1d3c862087",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "/TBpUKgOW4OlZArbbw0f2h/8EWRX71AMSWe7EmrjiONzvPotEOUQsiB6UMetoBO2GE+KhxROCUAKFWoFgnfMAQ=="
+     },
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "used",
+      "request_sha256": "1cb37a2af756fc13d505f57d2f8ccc95fc3e60af4452707f5a18dc1d3c862087",
+      "counter": 1,
+      "attested_by": "signer",
+      "attestation": "FYV+V6vSN3FFFhPFlQGhXHsSviOiZIn91kZ4qoqHy0s50yth6aTn7YvrYwBInpC4PYQ4XCQFCaMp8gRpbvGqDA=="
+     },
+     {
+      "key_id": "k1",
+      "index": 1,
+      "status": "reserved",
+      "request_sha256": "07bd534a706471c9c4606cd6cbc78e28e229984bead1d5d1d01a6e75fc9a5b8e",
+      "counter": 2,
+      "attested_by": "ledger",
+      "attestation": "PtCeKtxlpgg660M2VMevWHN8c7PCKXy40bmxq5CxQ66XrBEDDt7mQ8E3uZybUEljltWUEC3JIfpWP2VGbAKWBQ=="
+     },
+     {
+      "key_id": "k1",
+      "index": 1,
+      "status": "used",
+      "request_sha256": "07bd534a706471c9c4606cd6cbc78e28e229984bead1d5d1d01a6e75fc9a5b8e",
+      "counter": 2,
+      "attested_by": "signer",
+      "attestation": "LkABj/kEfpn541AXqbkX51h0bLDBCDHg4iZ+H0TYsxinSMv/E2sghBzPWXw078Ha3QDvUYReuVNdJg8sgcmpDw=="
+     },
+     {
+      "key_id": "k1",
+      "index": 2,
+      "status": "reserved",
+      "request_sha256": "2de28e007f82be858a23d5aa47f2634e2045969f460bbbb66a19a0e894d452e7",
+      "counter": 3,
+      "attested_by": "ledger",
+      "attestation": "MX80mz1kHfYNoKGDbNT/p1hdLJUmhNH4pL6KbRet2VS8z1WzMVA425teMYs0hlO3f/xgamkeUbISD3DkG5tZAA=="
+     },
+     {
+      "key_id": "k1",
+      "index": 2,
+      "status": "used",
+      "request_sha256": "2de28e007f82be858a23d5aa47f2634e2045969f460bbbb66a19a0e894d452e7",
+      "counter": 3,
+      "attested_by": "signer",
+      "attestation": "JAyhQ7p6UIahnPjnnwfmM6WZj8mMxrbRtqDFf00UmW+Mu5rCV2MgyT78hLj2ZcqRpOFg2s+y0HGmSuPzSKRgAw=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": true,
+    "records": 6,
+    "first_bad": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "ledger-burn-remaining",
+   "category": "valid",
+   "description": "burn from index 2 after two uses",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1024,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "reserved",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "JZppKFoVTFJ8xvqAutq2qxPd0LweBaBbL74Mn8hSKwUwJeIHl2EFxAjL21kqBNoQgwJpC3rTnKmGWu0zzdi+AQ=="
+     },
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "used",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "signer",
+      "attestation": "KkzC9JqwwskS4kc/nMloZYtFOg0dBiOzBuwJj+cYjle2hjFNuL79PuK2K+c8xR11N5GsFsdeAVkLFtzSY23uCg=="
+     },
+     {
+      "key_id": "k1",
+      "index": 1,
+      "status": "reserved",
+      "request_sha256": "fbd41fd757b2b7fe504a036d4b62743ca38b10aa59ffb41d223b4dba39a935c0",
+      "counter": 2,
+      "attested_by": "ledger",
+      "attestation": "//LtrFygrb256o3kuOJqWw+Gbqw6eBfsB7Y3waj3yMAT2x7wvlcV1VTGMNoYNdfRIG3BL47Thiv6L7jsuNZNAQ=="
+     },
+     {
+      "key_id": "k1",
+      "index": 1,
+      "status": "used",
+      "request_sha256": "fbd41fd757b2b7fe504a036d4b62743ca38b10aa59ffb41d223b4dba39a935c0",
+      "counter": 2,
+      "attested_by": "signer",
+      "attestation": "lp35GOtgbQ6/BeGUxJOItZq5Pr77+qeqgfn8UrIO008X4E+wnMvXZg38ht3WmkKbvkH3qmbzgTK4I1YUtstiAw=="
+     },
+     {
+      "key_id": "k1",
+      "index": 2,
+      "status": "burned",
+      "request_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "counter": 2,
+      "attested_by": "ledger",
+      "attestation": "GOSugSpnfB5sIIGB6fZfp+tKhRrcXqmTs+GHEgxJscH7kHjEMiuMv/JaymE18KSQPfqICsPzv7sRvmRL75dLCw=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": true,
+    "records": 5,
+    "first_bad": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "ledger-reserved-only",
+   "category": "valid",
+   "description": "a reservation never used stays reserved",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "reserved",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "JZppKFoVTFJ8xvqAutq2qxPd0LweBaBbL74Mn8hSKwUwJeIHl2EFxAjL21kqBNoQgwJpC3rTnKmGWu0zzdi+AQ=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": true,
+    "records": 1,
+    "first_bad": null,
+    "reason": null
+   }
+  },
+  {
+   "id": "reuse-after-used",
+   "category": "invalid",
+   "description": "a second request for a used one-time key",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "reserved",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "JZppKFoVTFJ8xvqAutq2qxPd0LweBaBbL74Mn8hSKwUwJeIHl2EFxAjL21kqBNoQgwJpC3rTnKmGWu0zzdi+AQ=="
+     },
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "used",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "signer",
+      "attestation": "KkzC9JqwwskS4kc/nMloZYtFOg0dBiOzBuwJj+cYjle2hjFNuL79PuK2K+c8xR11N5GsFsdeAVkLFtzSY23uCg=="
+     },
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "reserved",
+      "request_sha256": "fbd41fd757b2b7fe504a036d4b62743ca38b10aa59ffb41d223b4dba39a935c0",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "JnIqvsZw/QS57TjBWswfs5IP7hIgU+4sBIZp4cdQpsdBftwO9fQPeaAeJdAYyH+8U6YYkiS9IEXasqnAweK1CQ=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "records": 2,
+    "first_bad": 2,
+    "reason": "reuse"
+   }
+  },
+  {
+   "id": "reuse-while-reserved",
+   "category": "invalid",
+   "description": "a second request for a reserved index",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "reserved",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "JZppKFoVTFJ8xvqAutq2qxPd0LweBaBbL74Mn8hSKwUwJeIHl2EFxAjL21kqBNoQgwJpC3rTnKmGWu0zzdi+AQ=="
+     },
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "reserved",
+      "request_sha256": "fbd41fd757b2b7fe504a036d4b62743ca38b10aa59ffb41d223b4dba39a935c0",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "JnIqvsZw/QS57TjBWswfs5IP7hIgU+4sBIZp4cdQpsdBftwO9fQPeaAeJdAYyH+8U6YYkiS9IEXasqnAweK1CQ=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "records": 1,
+    "first_bad": 1,
+    "reason": "reuse"
+   }
+  },
+  {
+   "id": "reuse-signer-two-requests",
+   "category": "invalid",
+   "description": "the signer attests use of one index for two requests",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1024,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k1",
+      "index": 3,
+      "status": "reserved",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "COSq2dZht2NpHy6UC340ub6VLsis1pmQ/eI8bZs/hBG0HAyxqAKyQuicHSiIjOiJIkREUoI3I2/SlRPlb00WBA=="
+     },
+     {
+      "key_id": "k1",
+      "index": 3,
+      "status": "used",
+      "request_sha256": "fbd41fd757b2b7fe504a036d4b62743ca38b10aa59ffb41d223b4dba39a935c0",
+      "counter": 1,
+      "attested_by": "signer",
+      "attestation": "wnza90nsj1K13wTKtqelTOPa/d+xRFyMcqFHdZvMre5RJD3FiywrqLhzRY19qiu9Fz0QczEk6zFbUiFkyPlRAA=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "records": 1,
+    "first_bad": 1,
+    "reason": "reuse"
+   }
+  },
+  {
+   "id": "used-without-reserve",
+   "category": "invalid",
+   "description": "used with no earlier reservation",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "used",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "signer",
+      "attestation": "KkzC9JqwwskS4kc/nMloZYtFOg0dBiOzBuwJj+cYjle2hjFNuL79PuK2K+c8xR11N5GsFsdeAVkLFtzSY23uCg=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "records": 0,
+    "first_bad": 0,
+    "reason": "status_transition"
+   }
+  },
+  {
+   "id": "used-twice",
+   "category": "invalid",
+   "description": "the same use recorded twice",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "reserved",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "JZppKFoVTFJ8xvqAutq2qxPd0LweBaBbL74Mn8hSKwUwJeIHl2EFxAjL21kqBNoQgwJpC3rTnKmGWu0zzdi+AQ=="
+     },
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "used",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "signer",
+      "attestation": "KkzC9JqwwskS4kc/nMloZYtFOg0dBiOzBuwJj+cYjle2hjFNuL79PuK2K+c8xR11N5GsFsdeAVkLFtzSY23uCg=="
+     },
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "used",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "signer",
+      "attestation": "KkzC9JqwwskS4kc/nMloZYtFOg0dBiOzBuwJj+cYjle2hjFNuL79PuK2K+c8xR11N5GsFsdeAVkLFtzSY23uCg=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "records": 2,
+    "first_bad": 2,
+    "reason": "status_transition"
+   }
+  },
+  {
+   "id": "reserve-after-burn",
+   "category": "invalid",
+   "description": "reserve an index at or above a burn",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1024,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k1",
+      "index": 5,
+      "status": "burned",
+      "request_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "counter": 0,
+      "attested_by": "ledger",
+      "attestation": "X0h/wT0nX31gUCMIvpJ3TfxyGDRvblworPXJWCGGqnuHPqi7UNt0tuY6AicNf0XeqtEgTV1GB7kVvzFW5BOlBw=="
+     },
+     {
+      "key_id": "k1",
+      "index": 5,
+      "status": "reserved",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "KOdpTKq+WsEfLRNlQOSVISTshZcUX9E0txlhRuHErwJorTyWJ2T275uvVg83Gy84yfdk8SDE+gTsOHaLLr1kAg=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "records": 1,
+    "first_bad": 1,
+    "reason": "use_after_burn"
+   }
+  },
+  {
+   "id": "reserve-above-burn",
+   "category": "invalid",
+   "description": "reserve an index above a burn",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1024,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k1",
+      "index": 5,
+      "status": "burned",
+      "request_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "counter": 0,
+      "attested_by": "ledger",
+      "attestation": "X0h/wT0nX31gUCMIvpJ3TfxyGDRvblworPXJWCGGqnuHPqi7UNt0tuY6AicNf0XeqtEgTV1GB7kVvzFW5BOlBw=="
+     },
+     {
+      "key_id": "k1",
+      "index": 9,
+      "status": "reserved",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "bU3KQMY9NzmtfuWYaVfbt1oNAkXFgeiTheqTxqUX7+JLuF7JN5Jy2VfYENaRs5/R/07IbFbItl5Nnr8BQnQBBw=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "records": 1,
+    "first_bad": 1,
+    "reason": "use_after_burn"
+   }
+  },
+  {
+   "id": "rollback-counter",
+   "category": "invalid",
+   "description": "the signer's counter goes down: its state was restored from a backup",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1024,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "reserved",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "JZppKFoVTFJ8xvqAutq2qxPd0LweBaBbL74Mn8hSKwUwJeIHl2EFxAjL21kqBNoQgwJpC3rTnKmGWu0zzdi+AQ=="
+     },
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "used",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "signer",
+      "attestation": "KkzC9JqwwskS4kc/nMloZYtFOg0dBiOzBuwJj+cYjle2hjFNuL79PuK2K+c8xR11N5GsFsdeAVkLFtzSY23uCg=="
+     },
+     {
+      "key_id": "k1",
+      "index": 1,
+      "status": "reserved",
+      "request_sha256": "fbd41fd757b2b7fe504a036d4b62743ca38b10aa59ffb41d223b4dba39a935c0",
+      "counter": 2,
+      "attested_by": "ledger",
+      "attestation": "//LtrFygrb256o3kuOJqWw+Gbqw6eBfsB7Y3waj3yMAT2x7wvlcV1VTGMNoYNdfRIG3BL47Thiv6L7jsuNZNAQ=="
+     },
+     {
+      "key_id": "k1",
+      "index": 1,
+      "status": "used",
+      "request_sha256": "fbd41fd757b2b7fe504a036d4b62743ca38b10aa59ffb41d223b4dba39a935c0",
+      "counter": 2,
+      "attested_by": "signer",
+      "attestation": "lp35GOtgbQ6/BeGUxJOItZq5Pr77+qeqgfn8UrIO008X4E+wnMvXZg38ht3WmkKbvkH3qmbzgTK4I1YUtstiAw=="
+     },
+     {
+      "key_id": "k1",
+      "index": 2,
+      "status": "reserved",
+      "request_sha256": "4b0de5f5cac472812107c0b025563d66e8182d36adacd4eea0ff358894422432",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "6U//Pt8AUb7PcOOhJS+824Q68BOiitPBO301WUy9Wf+bgPi5o7m212LevNBhBh746GtO4jvcT7ASjR9zcCM3CQ=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "records": 4,
+    "first_bad": 4,
+    "reason": "rollback"
+   }
+  },
+  {
+   "id": "rollback-used",
+   "category": "invalid",
+   "description": "a used record with a lower counter than the one before",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1024,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "reserved",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 2,
+      "attested_by": "ledger",
+      "attestation": "lmpD+dka/nmD7wJMfarspQJj98IMmTO17b68C01GHcxSqpypmaIkBS7MdpUyYoHUMqdlnWpuWXjS1U5wO1BkBw=="
+     },
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "used",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "signer",
+      "attestation": "KkzC9JqwwskS4kc/nMloZYtFOg0dBiOzBuwJj+cYjle2hjFNuL79PuK2K+c8xR11N5GsFsdeAVkLFtzSY23uCg=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "records": 1,
+    "first_bad": 1,
+    "reason": "rollback"
+   }
+  },
+  {
+   "id": "index-out-of-range",
+   "category": "invalid",
+   "description": "index beyond the key's uses",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k1",
+      "index": 1,
+      "status": "reserved",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "d8M9qI6x3e7jHgbpjDN89BggoDYXztaLbo6l2vA1wOIFah088WYA9CO6ogYal/tJltaz3gDurVf9kIabEUeuAA=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "records": 0,
+    "first_bad": 0,
+    "reason": "index_out_of_range"
+   }
+  },
+  {
+   "id": "wrong-key",
+   "category": "invalid",
+   "description": "a record for another key",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k2",
+      "index": 0,
+      "status": "reserved",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "v+euRY74VBFlxYRr0eGnWtX8z35/uiRVukPws1Aah/A+AM2/UXZ22KdVgkUG1ZT0c8A0IbL6YVPLy1QZY/r4Cg=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "records": 0,
+    "first_bad": 0,
+    "reason": "wrong_key"
+   }
+  },
+  {
+   "id": "used-attested-by-ledger",
+   "category": "invalid",
+   "description": "a used record needs the signer's attestation",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "reserved",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "JZppKFoVTFJ8xvqAutq2qxPd0LweBaBbL74Mn8hSKwUwJeIHl2EFxAjL21kqBNoQgwJpC3rTnKmGWu0zzdi+AQ=="
+     },
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "used",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "U5BOyqfWFLxwcuhJnmbsWvh8P6gwqwvSJpdvGGZH+uwAZHHIXqPhBFLPiHDCHtJfVgggVOkW3qMMJ8ibQamzDg=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "records": 1,
+    "first_bad": 1,
+    "reason": "attester"
+   }
+  },
+  {
+   "id": "unknown-attester",
+   "category": "invalid",
+   "description": "attester not among the keys",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "reserved",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "nobody",
+      "attestation": "zYbAwbCz8IhXYgqmCEZCY3jIDks5USGCahQ9e09P0cabXFxZ5v9V31OEcAb5Lbmaq10NldWoohaGgbD1LKz1DA=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "records": 0,
+    "first_bad": 0,
+    "reason": "attester"
+   }
+  },
+  {
+   "id": "tampered-record",
+   "category": "invalid",
+   "description": "record changed after attestation",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "reserved",
+      "request_sha256": "d236f31dc0772ca0f179d2e8f30b1c3062b9a4b4ed38bdff424a9f3f0c385030",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "JZppKFoVTFJ8xvqAutq2qxPd0LweBaBbL74Mn8hSKwUwJeIHl2EFxAjL21kqBNoQgwJpC3rTnKmGWu0zzdi+AQ=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "records": 0,
+    "first_bad": 0,
+    "reason": "attestation"
+   }
+  },
+  {
+   "id": "wrong-attestation",
+   "category": "invalid",
+   "description": "attestation over other text",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "reserved",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "UvHWKebk/bebug/Gbx4m8ugRV2wa86kW1k/S1Tarz6TvEuZC6qTAGrVDnWH8wpqHmpKZJFmoY7xNDV491cVyDA=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "records": 0,
+    "first_bad": 0,
+    "reason": "attestation"
+   }
+  },
+  {
+   "id": "missing-counter",
+   "category": "invalid",
+   "description": "a required member missing",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "reserved",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "attested_by": "ledger",
+      "attestation": "JZppKFoVTFJ8xvqAutq2qxPd0LweBaBbL74Mn8hSKwUwJeIHl2EFxAjL21kqBNoQgwJpC3rTnKmGWu0zzdi+AQ=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "records": 0,
+    "first_bad": 0,
+    "reason": "malformed"
+   }
+  },
+  {
+   "id": "bad-hash",
+   "category": "invalid",
+   "description": "request hash not 64 lowercase hex",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "reserved",
+      "request_sha256": "ABC",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "Vt5sf8qADkJQScihg4zIsAu9/DP5+GI/GtBEWG1Jj8xoX8mxuQVpOK0PQ1VLgIGddfc4EkzGNFmhDsozQPKsBw=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "records": 0,
+    "first_bad": 0,
+    "reason": "malformed"
+   }
+  },
+  {
+   "id": "unknown-status",
+   "category": "invalid",
+   "description": "status not reserved, used or burned",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1,
+     "signer_key": "signer"
+    },
+    "records": [
+     {
+      "key_id": "k1",
+      "index": 0,
+      "status": "revoked",
+      "request_sha256": "80d51bb829a6e379a6f43309aa6b28d206ff39953816b748267b16bed58be497",
+      "counter": 1,
+      "attested_by": "ledger",
+      "attestation": "XR/qlxboq1dEMj4AFrmdq1h17+iGVn40+wpyKx5ma6dqOkELN7aHJX7h9yZfTurkKmsrlJdOkcc3TfxbvXDCCg=="
+     }
+    ],
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "records": 0,
+    "first_bad": 0,
+    "reason": "malformed"
+   }
+  },
+  {
+   "id": "records-not-a-list",
+   "category": "hostile",
+   "description": "records is not a list",
+   "input": {
+    "key": {
+     "id": "k1",
+     "uses": 1,
+     "signer_key": "signer"
+    },
+    "records": "x",
+    "keys": [
+     {
+      "id": "signer",
+      "algorithm": "ed25519",
+      "public_key": "nJ5+neKp4EG5F0LFL27kWGhqS9HWmCyNihojaeYvLmc="
+     },
+     {
+      "id": "ledger",
+      "algorithm": "ed25519",
+      "public_key": "BsbWP9YBZoCyk4zSwCIP2W9eTzXEYuyMIhIGoH/JPCo="
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "records": 0,
+    "first_bad": 0,
+    "reason": "malformed"
+   }
+  }
+ ]
+}

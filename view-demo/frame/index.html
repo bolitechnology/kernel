@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trusted view</title>
+<link rel="stylesheet" href="view.css">
+<script type="module" src="view.js"></script>
+</head>
+<body>
+<div class="card">
+  <div class="bar"><span class="dot"></span> Trusted view <span class="origin" id="origin"></span></div>
+  <div id="banner" class="banner wait">Waiting for the page to send a request.</div>
+  <h1 id="title"></h1>
+  <table id="lines"></table>
+  <div id="detail" class="detail"></div>
+  <div class="actions" id="actions" hidden>
+    <button id="approve" class="primary" disabled>Approve</button>
+    <button id="reject">Reject</button>
+    <button id="close" hidden>Close</button>
+  </div>
+  <div class="foot" id="foot"></div>
+</div>
+</body>
+</html>

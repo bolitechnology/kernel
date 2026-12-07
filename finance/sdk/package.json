@@ -1,0 +1,64 @@
+{
+  "name": "@boli/evidence-sdk",
+  "version": "0.1.0",
+  "description": "Typed client for the Boli evidence routes, and the offline verifier for signed receipts and audit logs. Test mode.",
+  "keywords": [
+    "evidence",
+    "receipts",
+    "audit-log",
+    "agent-payments",
+    "mcp",
+    "verifier",
+    "ml-dsa",
+    "ed25519"
+  ],
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/finance/sdk/src/index.js",
+  "types": "./dist/finance/sdk/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/finance/sdk/src/index.d.ts",
+      "default": "./dist/finance/sdk/src/index.js"
+    },
+    "./verifier": {
+      "types": "./dist/src/verifier/index.d.ts",
+      "default": "./dist/src/verifier/index.js"
+    },
+    "./view": {
+      "types": "./dist/finance/sdk/src/view.d.ts",
+      "default": "./dist/finance/sdk/src/view.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "boli-verify": "./bin/boli-verify.mjs"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "examples",
+    "README.md",
+    "LICENSE",
+    "LICENSE-MIT"
+  ],
+  "engines": {
+    "node": ">=22.14"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bolitechnology/kernel.git",
+    "directory": "finance/sdk"
+  },
+  "homepage": "https://boli.technology",
+  "bugs": {
+    "url": "https://github.com/bolitechnology/kernel/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "0.7.1"
+  }
+}

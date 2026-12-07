@@ -1,0 +1,16 @@
+{
+  "name": "evidence-kernel",
+  "version": "0.4.0",
+  "private": true,
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "description": "TypeScript side of the kernel: canonical form, attestation verifiers, runtime attestation, trusted view, signature schemes, state ledger, offline verifier. Not published from here.",
+  "engines": { "node": ">=22.14" },
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc --noEmit -p trusted-view/frame/tsconfig.json",
+    "sdk:build": "tsc -p finance/sdk/tsconfig.build.json && mkdir -p finance/sdk/dist/vendor && cp -r vendor/verifier-core finance/sdk/dist/vendor/",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning tools/run-ts-tests.mjs && node --experimental-strip-types --disable-warning=ExperimentalWarning --test test/unit/*.test.ts"
+  },
+  "dependencies": { "@noble/curves": "2.4.0", "@noble/hashes": "2.4.0", "@noble/post-quantum": "0.7.1" },
+  "devDependencies": { "@types/node": "22.20.5", "fast-check": "4.11.0", "typescript": "7.0.2", "yaml": "2.9.1" }
+}

@@ -1,0 +1,40 @@
+Boli solver (boli-solver)
+Copyright 2026 Boli and contributors. Licensed under either of the Apache License, Version 2.0 (LICENSE-APACHE) or the MIT license
+(LICENSE-MIT), at your option. SPDX-License-Identifier: MIT OR Apache-2.0
+
+Clean-room implementation
+-------------------------
+This solver was written from the published paper "PQSB" (Espresso Systems; Section 5.2 "The distance predicate", Section 6
+"PQSB-segwit", Section 8.1 and Appendix C), from Boli's own research notes, and from Bitcoin Core documentation and BIPs
+(BIP143 signature hashes, BIP66 strict DER). The puzzle predicate, script layout, stack depths, parameters and trial
+structure were derived from the paper's text. No source code of the reference repository (github.com/EspressoSystems/PQSB)
+was read, copied or paraphrased, and none of its solver files, scripts or opt-*.md notes were consulted. The one exception to
+be disclosed: Boli's research notes quote published figures from the repository's BENCHMARKS.md (a benchmark table, no code), and
+the first lines of a saved copy of it (a heading and a folder listing) were seen while locating the paper. The notes' rates were
+never a design input.
+
+Licence situation of the reference repository
+---------------------------------------------
+The reference repository carries no LICENSE file at the time of writing (rechecked 7 December 2026), so by default nobody has a licence to copy, modify
+or redistribute its code. Boli's solver does not depend on it. The paper describes methods; this is an independent
+implementation of those described methods, not a derivative of the repository's code. Whether the authors hold patent or
+other rights in the construction is outside what this notice can say. The MIT-licensed QSB repository was not used.
+The MIT-licensed PQB repository (github.com/fireblocks-labs/pqb, MIT, Fireblocks Ltd 2026): on 7 Dec 2026 its LICENSE, the
+headings of its README, its file list and the shape of js/test/vectors.json were read, to see whether its vectors could
+cross-check this solver. They could not: PQB is a different construction (a table of hashed one-time secrets with three
+hash puzzles, after Binohash and QSB), not the introspection-signature lock built here. None of its source code was read,
+copied or used, and none of its vectors are in this repository.
+
+Third-party libraries (vetted crates, unmodified)
+-------------------------------------------------
+opencl3, cl3, opencl-sys (Apache-2.0), only with the `gpu` feature: bindings to the system's OpenCL library, loaded at run
+time. The OpenCL kernel (src/gpu_kernel.cl) is Boli's own code: SHA-256 compression written from FIPS 180-4.
+sha2 (MIT or Apache-2.0): SHA-256, including its SHA-NI and ARMv8 SHA2 code paths.
+ripemd (MIT or Apache-2.0): RIPEMD-160 for HASH160 commitments.
+secp256k1 (CC0-1.0): secp256k1 point and ECDSA operations; no custom elliptic-curve or hash code is in this solver.
+serde, serde_json, hex, clap, rand, rand_chacha: data formats, command line and randomness.
+Dev only: proptest.
+
+Status
+------
+Experimental and unaudited. Regtest and test mode only. See README.md beside this file for the limits.

@@ -1,0 +1,29 @@
+{
+ "spec": "1",
+ "files": {
+  "audit-chain": 27,
+  "auth-scheme": 14,
+  "bundle": 35,
+  "canonical": 27,
+  "clear-sign": 23,
+  "erc7730": 75,
+  "evidence-record": 79,
+  "export": 23,
+  "export-checkpoint": 17,
+  "receipt": 43,
+  "receipt-es256": 3,
+  "receipt-evidence": 22,
+  "rotation": 13,
+  "sha256": 4,
+  "signature": 35,
+  "signature-es256": 19,
+  "signature-evidence": 55,
+  "signature-pq": 59,
+  "solana-vault": 61,
+  "state-ledger": 25,
+  "state-safety": 18,
+  "timestamp-token": 8,
+  "export-v2": 13
+ },
+ "total": 698
+}

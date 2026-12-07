@@ -1,0 +1,403 @@
+{
+  "keys": [
+    {
+      "id": "demo_key",
+      "purpose": "receipt",
+      "algorithm": "ed25519",
+      "public_key": "JzOQH2PICg22GzyhQVfwq0LmWXj5ZJiDakqE41QJxZs=",
+      "valid_from": "2026-12-05T10:00:00.000Z",
+      "valid_to": null,
+      "revoked_at": null,
+      "next_key_commitment": null
+    }
+  ],
+  "receipts": [
+    {
+      "id": "rcp_1",
+      "body": {
+        "kind": "payment_decision",
+        "outcome": "authorised",
+        "request_id": "req_1",
+        "terms_id": "terms_demo",
+        "agent_id": "agent_demo",
+        "decision": "allow",
+        "rules": [
+          "within_policy"
+        ],
+        "reasons": [
+          "Inside every limit."
+        ],
+        "request": {
+          "asset": "USDX",
+          "amount": "40",
+          "recipient": "0xsupplier",
+          "purpose": null,
+          "at": "2026-12-05T10:00:00.300Z",
+          "untrusted": false
+        },
+        "clear_signing": [
+          "Send 40 USDX from 0xagentwallet to 0xsupplier."
+        ],
+        "simulated_effects": [
+          {
+            "type": "transfer",
+            "asset": "USDX",
+            "amount": "40",
+            "from": "0xagentwallet",
+            "to": "0xsupplier"
+          }
+        ],
+        "simulation": null,
+        "test_mode": true
+      },
+      "body_sha256": "7805f77a75aaee55e80333b19a0b2d36094ce1de6681729def81278af2282925",
+      "signature": "rKkgbogEpL8j82vYltxMfTtgTai6nMmBTuFi2VKKRMLokoRShHqzbdy6mZL1AuNyhe2drySZd7mkYq8i406VCA==",
+      "signature_alg": "ed25519",
+      "key_id": "demo_key",
+      "issued_at": "2026-12-05T10:00:00.400Z"
+    },
+    {
+      "id": "rcp_2",
+      "body": {
+        "kind": "payment_denial",
+        "outcome": "denied",
+        "request_id": "req_2",
+        "terms_id": "terms_demo",
+        "agent_id": "agent_demo",
+        "decision": "deny",
+        "rules": [
+          "recipient_not_allowed"
+        ],
+        "reasons": [
+          "The recipient is not one the person approved."
+        ],
+        "request": {
+          "asset": "USDX",
+          "amount": "5000",
+          "recipient": "0xattacker",
+          "purpose": null,
+          "at": "2026-12-05T10:00:00.600Z",
+          "untrusted": true
+        },
+        "clear_signing": null,
+        "simulated_effects": null,
+        "simulation": null,
+        "test_mode": true
+      },
+      "body_sha256": "adf4bc7dfcaed37cf7cd5a9cfec24c7380aab6d3740b659524c529943ad32165",
+      "signature": "pbuxtGYhJVMEfduubHF3Qe6NwZ5p/nDC+pj1hBzqxogKWhTNGhLpKtLsSf0bNCu50GhZyt45eD46UffBKGPOCA==",
+      "signature_alg": "ed25519",
+      "key_id": "demo_key",
+      "issued_at": "2026-12-05T10:00:00.700Z"
+    },
+    {
+      "id": "rcp_3",
+      "body": {
+        "kind": "payment_denial",
+        "outcome": "denied",
+        "request_id": "req_3",
+        "terms_id": "terms_demo",
+        "agent_id": "agent_demo",
+        "decision": "deny",
+        "rules": [
+          "per_tx_cap"
+        ],
+        "reasons": [
+          "The amount is above the per-payment limit of 100."
+        ],
+        "request": {
+          "asset": "USDX",
+          "amount": "500",
+          "recipient": "0xsupplier",
+          "purpose": null,
+          "at": "2026-12-05T10:00:00.900Z",
+          "untrusted": true
+        },
+        "clear_signing": null,
+        "simulated_effects": null,
+        "simulation": null,
+        "test_mode": true
+      },
+      "body_sha256": "1fa643c82eeda0472e5f6f59478ce8a6b630dbbe87a6d3e9f2e6ca2da3c434d6",
+      "signature": "JeTORbezo3zk3R9N7otxf00vjRpdrWtqAx/wboxYQeG8AfPP7FSYvT0PR9ROvfQZs4UnG4KgoRY6tOWjMqgECA==",
+      "signature_alg": "ed25519",
+      "key_id": "demo_key",
+      "issued_at": "2026-12-05T10:00:01.000Z"
+    },
+    {
+      "id": "rcp_4",
+      "body": {
+        "kind": "payment_denial",
+        "outcome": "denied",
+        "request_id": "req_4",
+        "terms_id": "terms_demo",
+        "agent_id": "agent_demo",
+        "decision": "deny",
+        "rules": [
+          "recipient_not_allowed"
+        ],
+        "reasons": [
+          "The recipient is not one the person approved."
+        ],
+        "request": {
+          "asset": "USDX",
+          "amount": "10",
+          "recipient": "0xattacker",
+          "purpose": null,
+          "at": "2026-12-05T10:00:01.200Z",
+          "untrusted": true
+        },
+        "clear_signing": null,
+        "simulated_effects": null,
+        "simulation": null,
+        "test_mode": true
+      },
+      "body_sha256": "5e976811de54a55879f089b399e0dab02b4eaeb3fb8daca566f20df1887a1f79",
+      "signature": "KKXgZparD7+PmQd0n/h92YHnBEYrt16FDRtVzU1ClwvQofTWMegZMRE0ETTOJR3nMNF8mM3QrFWGSMtpDBjeBA==",
+      "signature_alg": "ed25519",
+      "key_id": "demo_key",
+      "issued_at": "2026-12-05T10:00:01.300Z"
+    },
+    {
+      "id": "rcp_5",
+      "body": {
+        "kind": "payment_denial",
+        "outcome": "denied",
+        "request_id": "req_5",
+        "terms_id": "terms_demo",
+        "agent_id": "agent_demo",
+        "decision": "deny",
+        "rules": [
+          "simulation_mismatch"
+        ],
+        "reasons": [
+          "The transaction also grants an approval that was not asked for."
+        ],
+        "request": {
+          "asset": "USDX",
+          "amount": "10",
+          "recipient": "0xsupplier",
+          "purpose": null,
+          "at": "2026-12-05T10:00:01.500Z",
+          "untrusted": true
+        },
+        "clear_signing": [
+          "Send 10 USDX from 0xagentwallet to 0xsupplier.",
+          "Let 0xattacker spend up to 57896044618658097711785492504343953926634992332820282019728792003956564819968 USDX on your behalf."
+        ],
+        "simulated_effects": [
+          {
+            "type": "transfer",
+            "asset": "USDX",
+            "amount": "10",
+            "from": "0xagentwallet",
+            "to": "0xsupplier"
+          },
+          {
+            "type": "approval",
+            "asset": "USDX",
+            "spender": "0xattacker",
+            "amount": "57896044618658097711785492504343953926634992332820282019728792003956564819968"
+          }
+        ],
+        "simulation": null,
+        "test_mode": true
+      },
+      "body_sha256": "fa6a1c1d0cc0f69fa7b07a9587e31f8ffa25490c267f0f8bdaf445bf95e2fd84",
+      "signature": "GgRvWB7EY8zfkquOetc0SPtlMtET3e9NRKKHFtANiJAqgaFt1XGGTsdj7AoZvetOj6n74nGgI4Jj/xSBhB0wAQ==",
+      "signature_alg": "ed25519",
+      "key_id": "demo_key",
+      "issued_at": "2026-12-05T10:00:01.600Z"
+    },
+    {
+      "id": "rcp_6",
+      "body": {
+        "kind": "payment_denial",
+        "outcome": "denied",
+        "request_id": "req_6",
+        "terms_id": "terms_demo",
+        "agent_id": "agent_demo",
+        "decision": "deny",
+        "rules": [
+          "revoked"
+        ],
+        "reasons": [
+          "The person ended this permission."
+        ],
+        "request": {
+          "asset": "USDX",
+          "amount": "40",
+          "recipient": "0xsupplier",
+          "purpose": null,
+          "at": "2026-12-05T10:00:01.900Z",
+          "untrusted": false
+        },
+        "clear_signing": null,
+        "simulated_effects": null,
+        "simulation": null,
+        "test_mode": true
+      },
+      "body_sha256": "54c1c61b46e73bda1e282d5565df7a7b96065a7d945b0fb4951fa1ff69c31fd7",
+      "signature": "siRJsgrhZffhsrg/PMeUM8xImMX56g9xOaHlC1EfWfEVwldiD4Co1t2laIsUk/9FdTbxppyfP4nP3jljXpjZBA==",
+      "signature_alg": "ed25519",
+      "key_id": "demo_key",
+      "issued_at": "2026-12-05T10:00:02.000Z"
+    }
+  ],
+  "audit": [
+    {
+      "mode": "sandbox",
+      "actor": {
+        "id": "treasury_owner"
+      },
+      "action": "terms.accepted",
+      "target_type": null,
+      "target_id": null,
+      "request_id": null,
+      "detail": {
+        "terms_id": "terms_demo",
+        "agent_id": "agent_demo",
+        "policy_sha256": "135d61b07954f7821d817d468f2e63ac4b1dc7013399c244c26eacda2b900389"
+      },
+      "previous_hash": null,
+      "at": "2026-12-05T10:00:00.200Z",
+      "seq": 1,
+      "entry_hash": "47aff2f578a68de91334404d2378766a80fce0c76678b1141065095b7189ec8e",
+      "hash_alg": "sha-256"
+    },
+    {
+      "mode": "sandbox",
+      "actor": {
+        "id": "agent_demo"
+      },
+      "action": "receipt.issued",
+      "target_type": "receipt",
+      "target_id": "rcp_1",
+      "request_id": null,
+      "detail": {
+        "receipt_id": "rcp_1",
+        "body_sha256": "7805f77a75aaee55e80333b19a0b2d36094ce1de6681729def81278af2282925"
+      },
+      "previous_hash": "47aff2f578a68de91334404d2378766a80fce0c76678b1141065095b7189ec8e",
+      "at": "2026-12-05T10:00:00.500Z",
+      "seq": 2,
+      "entry_hash": "3ed91559106aaa38ffe3548a1449b5855d44a722775a9306d1cabcf1f1374b2a",
+      "hash_alg": "sha-256"
+    },
+    {
+      "mode": "sandbox",
+      "actor": {
+        "id": "agent_demo"
+      },
+      "action": "receipt.issued",
+      "target_type": "receipt",
+      "target_id": "rcp_2",
+      "request_id": null,
+      "detail": {
+        "receipt_id": "rcp_2",
+        "body_sha256": "adf4bc7dfcaed37cf7cd5a9cfec24c7380aab6d3740b659524c529943ad32165"
+      },
+      "previous_hash": "3ed91559106aaa38ffe3548a1449b5855d44a722775a9306d1cabcf1f1374b2a",
+      "at": "2026-12-05T10:00:00.800Z",
+      "seq": 3,
+      "entry_hash": "0f507bb05d4720158f58616b16d4ad00f98202bcc4169eeb25c347367ac1f488",
+      "hash_alg": "sha-256"
+    },
+    {
+      "mode": "sandbox",
+      "actor": {
+        "id": "agent_demo"
+      },
+      "action": "receipt.issued",
+      "target_type": "receipt",
+      "target_id": "rcp_3",
+      "request_id": null,
+      "detail": {
+        "receipt_id": "rcp_3",
+        "body_sha256": "1fa643c82eeda0472e5f6f59478ce8a6b630dbbe87a6d3e9f2e6ca2da3c434d6"
+      },
+      "previous_hash": "0f507bb05d4720158f58616b16d4ad00f98202bcc4169eeb25c347367ac1f488",
+      "at": "2026-12-05T10:00:01.100Z",
+      "seq": 4,
+      "entry_hash": "4bb39ba289f2d36d52888796b546ac0c7171ed523ddffd53b0a4b88172ee0f73",
+      "hash_alg": "sha-256"
+    },
+    {
+      "mode": "sandbox",
+      "actor": {
+        "id": "agent_demo"
+      },
+      "action": "receipt.issued",
+      "target_type": "receipt",
+      "target_id": "rcp_4",
+      "request_id": null,
+      "detail": {
+        "receipt_id": "rcp_4",
+        "body_sha256": "5e976811de54a55879f089b399e0dab02b4eaeb3fb8daca566f20df1887a1f79"
+      },
+      "previous_hash": "4bb39ba289f2d36d52888796b546ac0c7171ed523ddffd53b0a4b88172ee0f73",
+      "at": "2026-12-05T10:00:01.400Z",
+      "seq": 5,
+      "entry_hash": "c52e35e08ff97b8ff271dc01a40feabb0e46ef00217143292b09dfbc540327ef",
+      "hash_alg": "sha-256"
+    },
+    {
+      "mode": "sandbox",
+      "actor": {
+        "id": "agent_demo"
+      },
+      "action": "receipt.issued",
+      "target_type": "receipt",
+      "target_id": "rcp_5",
+      "request_id": null,
+      "detail": {
+        "receipt_id": "rcp_5",
+        "body_sha256": "fa6a1c1d0cc0f69fa7b07a9587e31f8ffa25490c267f0f8bdaf445bf95e2fd84"
+      },
+      "previous_hash": "c52e35e08ff97b8ff271dc01a40feabb0e46ef00217143292b09dfbc540327ef",
+      "at": "2026-12-05T10:00:01.700Z",
+      "seq": 6,
+      "entry_hash": "54334723360ee28febfe8f71fbf4acff384486f3e373db081c99514aabc6a5d6",
+      "hash_alg": "sha-256"
+    },
+    {
+      "mode": "sandbox",
+      "actor": {
+        "id": "treasury_owner"
+      },
+      "action": "terms.revoked",
+      "target_type": null,
+      "target_id": null,
+      "request_id": null,
+      "detail": {
+        "terms_id": "terms_demo"
+      },
+      "previous_hash": "54334723360ee28febfe8f71fbf4acff384486f3e373db081c99514aabc6a5d6",
+      "at": "2026-12-05T10:00:01.800Z",
+      "seq": 7,
+      "entry_hash": "ce3445f7a100e9aa145cc40aa51f46e6ae1f4333d63c0fd91e690dd5637b0efc",
+      "hash_alg": "sha-256"
+    },
+    {
+      "mode": "sandbox",
+      "actor": {
+        "id": "agent_demo"
+      },
+      "action": "receipt.issued",
+      "target_type": "receipt",
+      "target_id": "rcp_6",
+      "request_id": null,
+      "detail": {
+        "receipt_id": "rcp_6",
+        "body_sha256": "54c1c61b46e73bda1e282d5565df7a7b96065a7d945b0fb4951fa1ff69c31fd7"
+      },
+      "previous_hash": "ce3445f7a100e9aa145cc40aa51f46e6ae1f4333d63c0fd91e690dd5637b0efc",
+      "at": "2026-12-05T10:00:02.100Z",
+      "seq": 8,
+      "entry_hash": "c2e72e60bfffbd4147ee98406ac5eab530ebfea663de38bbcd9b5562afa80940",
+      "hash_alg": "sha-256"
+    }
+  ],
+  "audit_previous_head": null,
+  "rotations": []
+}
