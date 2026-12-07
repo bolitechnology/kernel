@@ -108,6 +108,10 @@ Where each binding has run. Test funds only, no mainnet.
 | EVM (`contracts/pq-account/`) | anvil with the ERC-4337 reference EntryPoint: full flow | Tempo testnet (Moderato, chain id 42431): full flow. Not run on Ethereum Sepolia |
 | Solana (`contracts/pq-solana-vault/`) | `solana-test-validator`: full flow | Solana devnet: full flow, program `4ja34PTWjgskgob15qMy12EQywP75ZRpMgENKjDyrMHr` |
 
+Measured costs of the public test-network runs (7 December 2026, two runs each, receipts at https://boli.technology/proof/):
+Solana devnet spends used 396,766 to 449,578 compute units (four spends); on Tempo's EVM testnet a payment used
+1.09 to 1.39 million gas and creating the account 9.46 to 9.59 million.
+
 Attestation verifiers are tested on recorded samples and vendor test vectors. Every runtime attestation made so
 far used a software TPM.
 
