@@ -11,6 +11,7 @@ description = "Conformance vectors, known-answer files and test fixtures"
 paths = [
   '''^vectors/.*\.json$''',
   '''^test/vectors/.*\.json$''',
+  '''^solver/vectors/.*\.json$''',
   '''^trusted-view/native/vectors/.*\.json$''',
   '''^attest/test/fixtures/.*$''',
   '''^runtime/test/fixtures/.*\.json$''',

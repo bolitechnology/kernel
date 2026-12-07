@@ -73,6 +73,7 @@ fn template_of(r: &Request) -> Result<Template, String> {
 fn dummy_template() -> Template { Template { version: 2, txid: "00".repeat(32), vout: 0, value_sats: 100_000, outputs: vec![(vec![0x00, 0x14].into_iter().chain([1u8; 20]).collect(), 99_000)] } }
 
 /// Which backend runs the search.
+#[cfg_attr(not(feature = "gpu"), allow(dead_code))]
 struct Gpu { on: bool, device: usize, batch_log2: u32, pause_ms: u64 }
 impl Gpu {
     #[cfg(feature = "gpu")]

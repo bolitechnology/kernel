@@ -36,4 +36,8 @@ boli-solver distribution --level debug-64 --runs 100 --threads 1 --seed 1
 
 ## Tests
 
-`cargo test --release` runs unit, property and paper-table checks. `BOLI_BITCOIN_WSL=/path/in/wsl/bitcoind` (or `BOLI_BITCOIN_DIR`) additionally runs the consensus tests against Bitcoin Core regtest.
+`cargo test --release` runs unit, property and paper-table checks. `BOLI_BITCOIN_WSL=/path/in/wsl/bitcoind` (or `BOLI_BITCOIN_DIR`) additionally runs the consensus tests against Bitcoin Core regtest. `tests/vectors.rs` checks the known-answer vectors in `vectors/lock.json`.
+
+## Stand-alone repository
+
+This crate is also published on its own at https://github.com/bolitechnology/bitcoin-vault. `node tools/make-bitcoin-vault.ts <out-dir>` (from the repository root) writes that tree from this directory and from `standalone/`, which holds its README, documents and scripts.

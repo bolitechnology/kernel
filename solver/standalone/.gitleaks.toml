@@ -1,0 +1,10 @@
+# Secret scanning for this repository: the default rules, minus the known-answer vectors. That file holds script
+# hashes and transaction hashes generated from a fixed public seed; it was reviewed and none is a credential.
+title = "bitcoin-vault"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Known-answer vectors"
+paths = ['''^vectors/.*\.json$''']
