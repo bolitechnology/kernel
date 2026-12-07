@@ -4,7 +4,9 @@ Copyright 2026 Boli and contributors. Licensed under either of the Apache Licens
 
 Clean-room implementation
 -------------------------
-This solver was written from the published paper "PQSB" (Espresso Systems; Section 5.2 "The distance predicate", Section 6
+This solver was written from the published paper "Practical Quantum Safe Bitcoin. Introspection Signatures: Hash-Based
+One-Time Signatures for Bitcoin Script" (PQSB; Espresso Systems, December 2026; github.com/EspressoSystems/PQSB,
+Paper/introspection-pqsb.pdf; Section 5.2 "The distance predicate", Section 6
 "PQSB-segwit", Section 8.1 and Appendix C), from Boli's own research notes, and from Bitcoin Core documentation and BIPs
 (BIP143 signature hashes, BIP66 strict DER). The puzzle predicate, script layout, stack depths, parameters and trial
 structure were derived from the paper's text. No source code of the reference repository (github.com/EspressoSystems/PQSB)
@@ -12,6 +14,13 @@ was read, copied or paraphrased, and none of its solver files, scripts or opt-*.
 be disclosed: Boli's research notes quote published figures from the repository's BENCHMARKS.md (a benchmark table, no code), and
 the first lines of a saved copy of it (a heading and a folder listing) were seen while locating the paper. The notes' rates were
 never a design input.
+
+Prior art
+---------
+The construction, its security analysis and its parameters are the work of Espresso Systems, published in the paper named
+above. The paper credits the earlier work it builds on: Binohash, QSB and PQB. To credit the paper exactly, the README of
+the reference repository and the first page of the paper's PDF were read on 7 December 2026 (title, author line,
+abstract, the opening of the introduction); no source code was opened.
 
 Licence situation of the reference repository
 ---------------------------------------------

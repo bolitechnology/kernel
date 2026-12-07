@@ -38,6 +38,12 @@ boli-solver distribution --level debug-64 --runs 100 --threads 1 --seed 1
 
 `cargo test --release` runs unit, property and paper-table checks. `BOLI_BITCOIN_WSL=/path/in/wsl/bitcoind` (or `BOLI_BITCOIN_DIR`) additionally runs the consensus tests against Bitcoin Core regtest. `tests/vectors.rs` checks the known-answer vectors in `vectors/lock.json`.
 
+## Prior art and attribution
+
+The construction is the work of Espresso Systems: *Practical Quantum Safe Bitcoin. Introspection Signatures: Hash-Based One-Time Signatures for Bitcoin Script*, Espresso Systems, December 2026, at https://github.com/EspressoSystems/PQSB (`Paper/introspection-pqsb.pdf`). The paper introduces the introspection signature, a one-time hash-based signature that a Bitcoin script checks through a puzzle on the transaction's own signature hashes, and builds a legacy-Script instance and the SegWit instance implemented here. It credits the earlier work it builds on: Binohash, QSB and PQB.
+
+This solver is an independent implementation written from the text of the paper, BIP143, BIP66 and Bitcoin Core's documentation. It is not derived from the code in the paper's repository, which carries no licence file; none of that code was read or used. `NOTICE` records what was consulted.
+
 ## Stand-alone repository
 
 This crate is also published on its own at https://github.com/bolitechnology/bitcoin-vault. `node tools/make-bitcoin-vault.ts <out-dir>` (from the repository root) writes that tree from this directory and from `standalone/`, which holds its README, documents and scripts.
