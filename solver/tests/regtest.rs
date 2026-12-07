@@ -11,16 +11,20 @@ use serde_json::{json, Value};
 use std::process::Command;
 use std::sync::atomic::AtomicBool;
 
+/// Each node of a test run gets its own port and data directory, so the tests can run in any order or in parallel.
+static NODES: std::sync::atomic::AtomicU16 = std::sync::atomic::AtomicU16::new(0);
+
 struct Node { prefix: Vec<String>, datadir: String, port: u16, child: std::cell::RefCell<Option<std::process::Child>> }
 impl Node {
     fn find() -> Option<Node> {
-        let port = 18950 + (std::process::id() % 400) as u16;
+        let n = NODES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let port = 18950 + (std::process::id() % 400) as u16 + 400 * n;
         if let Ok(wsl) = std::env::var("BOLI_BITCOIN_WSL") {
-            let dir = format!("/tmp/boli-solver-regtest-{}", std::process::id());
+            let dir = format!("/tmp/boli-solver-regtest-{}-{n}", std::process::id());
             return Some(Node { prefix: vec!["wsl".into(), "-d".into(), std::env::var("BOLI_WSL_DISTRO").unwrap_or("Ubuntu".into()), "--".into(), wsl], datadir: dir, port, child: Default::default() });
         }
         let d = std::env::var("BOLI_BITCOIN_DIR").ok()?;
-        let dir = std::env::temp_dir().join(format!("boli-solver-regtest-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("boli-solver-regtest-{}-{n}", std::process::id()));
         Some(Node { prefix: vec![format!("{d}/bitcoind")], datadir: dir.to_string_lossy().into(), port, child: Default::default() })
     }
     fn run(&self, bin: &str, extra: &[&str]) -> Result<String, String> { self.run_in(bin, extra, None) }

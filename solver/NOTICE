@@ -37,4 +37,4 @@ Dev only: proptest.
 
 Status
 ------
-Experimental and unaudited. Regtest and test mode only. See README.md beside this file for the limits.
+Test mode on Bitcoin Core regtest. Not yet independently audited. See README.md beside this file.

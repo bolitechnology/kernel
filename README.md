@@ -31,7 +31,7 @@ Chain bindings for one-time and post-quantum keys:
 
 | Path | What it is |
 |---|---|
-| `solver/`, `src/bitcoin/` | Bitcoin: an independent, clean-room solver for a P2WSH introspection-signature lock described in a published paper, and its TypeScript side. See `solver/NOTICE`. |
+| `solver/`, `src/bitcoin/` | Bitcoin: an independent, clean-room solver for a P2WSH introspection-signature lock described in a published paper, and its TypeScript side. See `solver/NOTICE`. Also published stand-alone, for Bitcoin developers, at https://github.com/bolitechnology/bitcoin-vault: that repository is generated from this one by `node tools/make-bitcoin-vault.ts <out-dir>`, and this one is the source. |
 | `contracts/pq-account/` | EVM: a one-time-key account (ERC-4337) with an on-chain WOTS+ verifier. |
 | `contracts/pq-solana-vault/` | Solana: a one-time-key vault program. |
 | `src/chains/registry.ts` | The test-network registry. |
