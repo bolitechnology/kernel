@@ -67,6 +67,14 @@ cmp release/out/verifier.wasm vendor/verifier-core/verifier.wasm   # the vendore
 
 The container build gives the same bytes on every run; `release/README.md` describes how.
 
+## Cost benchmarks
+
+`tools/bench-costs/run.sh` prints one markdown table of the sizes and costs of the WOTS+ (RFC 8391, w 16, n 32) verification: signature, public key and EVM calldata sizes, EVM gas of the Solidity verifier (from the forge tests in `contracts/pq-account`), and the Solana compute units. It needs Foundry (`forge`, `cast`); `contracts/pq-account/setup.sh` fetches the test dependencies on first run. Without Foundry the EVM cells read "not measured". The Solana cell is the range measured on devnet (396,766 to 449,578 per spend), not reproduced by the script; an in-repo measurement is a TODO.
+
+```
+tools/bench-costs/run.sh
+```
+
 ## Verify a receipt offline
 
 ```sh
