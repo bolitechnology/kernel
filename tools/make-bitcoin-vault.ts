@@ -36,7 +36,7 @@ for (const f of listed) {
   if (plan.has(dest)) { console.error(`two sources for ${dest}`); process.exit(1); }
   plan.set(dest, f);
 }
-for (const [dest, src] of [["LICENSE-MIT", "LICENSE-MIT"], ["LICENSE-APACHE", "LICENSE-APACHE"], ["CODE_OF_CONDUCT.md", "CODE_OF_CONDUCT.md"], ["levels.json", "src/bitcoin/levels.json"]]) {
+for (const [dest, src] of [["LICENSE-MIT", "LICENSE-MIT"], ["LICENSE-APACHE", "LICENSE-APACHE"], ["CODE_OF_CONDUCT.md", "CODE_OF_CONDUCT.md"], ["levels.json", "src/bitcoin/levels.json"]] as [string, string][]) {
   if (plan.has(dest)) { console.error(`two sources for ${dest}`); process.exit(1); }
   plan.set(dest, src);
 }

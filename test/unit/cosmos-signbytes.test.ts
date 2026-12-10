@@ -9,7 +9,7 @@ import { canonicalJson } from "../../common/canonical.ts";
 
 const suite = JSON.parse(readFileSync(join(import.meta.dirname, "..", "..", "vectors", "chain-bindings", "cosmos-ml-dsa-65-signbytes.json"), "utf8"));
 const bytes = (s: string) => new Uint8Array(Buffer.from(s, "base64"));
-const flip = (s: string) => { const b = Buffer.from(s, "base64"); b[b.length >> 1] ^= 1; return b.toString("base64"); };
+const flip = (s: string) => { const b = Buffer.from(s, "base64"); const i = b.length >> 1; b[i] = (b[i] ?? 0) ^ 1; return b.toString("base64"); };
 
 test("the suite is labelled synthetic", () => assert.equal(suite.synthetic, true));
 
