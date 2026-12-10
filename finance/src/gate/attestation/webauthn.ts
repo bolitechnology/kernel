@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-// WebAuthn (W3C Level 3) attestation statement verifier: formats "packed" (x5c and self) and "none".
+// WebAuthn (W3C Level 3) attestation statement verifier: formats "packed" (x5c and self), "tpm" (section 8.3, see tpm.ts) and "none".
 // Evidence: kind "webauthn-attestation", claims.attestationObject and claims.clientDataJSON (both base64url).
 // Challenge convention: clientData.challenge == base64url(32 raw bytes of the approval digest). Synthetic-vector tested only.
 
@@ -11,6 +11,7 @@ import type { Cbor } from "./cbor.ts";
 import { certVersion, isLeafOnly, tbsExtensions, validateChain } from "./chain.ts";
 import type { ChainOptions } from "./chain.ts";
 import { parseDer } from "./der.ts";
+import { verifyTpmStatement } from "./tpm.ts";
 
 export const WEBAUTHN_EVIDENCE_KIND = "webauthn-attestation";
 const sha256 = (b: Uint8Array): Uint8Array => createHash("sha256").update(b).digest();
@@ -85,7 +86,7 @@ export interface WebAuthnVerifierOptions {
   rpId: string;
   /** Exact origins accepted in clientDataJSON. When omitted the origin is not checked. */
   allowedOrigins?: string[];
-  /** Required for "packed" with x5c. Same shape as the Android verifier. */
+  /** Required for "packed" with x5c and for "tpm". Same shape as the Android verifier. */
   chain?: ChainOptions;
   /** User verification flag required. Set true for the high tier. Default true. */
   requireUserVerification?: boolean;
@@ -171,6 +172,10 @@ export class WebAuthnAttestationVerifier implements AttestationVerifier {
             }
           }
         }
+      } else if (fmt === "tpm") {
+        if (!this.o.chain) return no(...r, "no trust anchors are configured for tpm attestation");
+        const t = verifyTpmStatement({ attStmt, authData, clientDataHash, aaguid: ad.aaguid, credentialPublicKey: ad.credentialPublicKey, now: ctx.now, chain: this.o.chain });
+        r.push(...t.reasons);
       } else return no(...r, "attestation format " + fmt + " is not supported");
 
       const reg = this.o.registeredKey?.(ctx.approverId);

@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>WebAuthn TPM capture</title>
+<body style="font-family:sans-serif;max-width:40em;margin:2em auto">
+<h1>WebAuthn TPM capture</h1>
+<p>Creates a platform credential for rp.id "localhost" with attestation "direct" and posts the PUBLIC response to the local server.</p>
+<button id="go">Create credential</button>
+<pre id="out"></pre>
+<script>
+const b64u = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const out = document.getElementById("out");
+document.getElementById("go").onclick = async () => {
+  try {
+    const challenge = crypto.getRandomValues(new Uint8Array(32));
+    const cred = await navigator.credentials.create({ publicKey: {
+      rp: { id: "localhost", name: "TPM capture" },
+      user: { id: crypto.getRandomValues(new Uint8Array(16)), name: "capture", displayName: "capture" },
+      challenge,
+      pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+      attestation: "direct",
+      authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "preferred" },
+      timeout: 120000,
+    } });
+    const body = { id: cred.id, rawId: b64u(cred.rawId), challenge: b64u(challenge), attestationObject: b64u(cred.response.attestationObject), clientDataJSON: b64u(cred.response.clientDataJSON) };
+    const r = await fetch("/result", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    out.textContent = await r.text();
+  } catch (e) { out.textContent = "failed: " + e; }
+};
+</script>

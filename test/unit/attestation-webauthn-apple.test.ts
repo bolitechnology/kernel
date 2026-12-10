@@ -98,7 +98,7 @@ test("webauthn: malformed input never throws and is refused", () => {
   assert.throws(() => parseAuthenticatorData(authData({ rpId: RP, flags: 0x01, trailing: Uint8Array.of(1) })));
   bad(vf().verify({ kind: "x", verified: true, claims: {} }, ctx), "kind");
   bad(vf().verify({ ...ev, verified: false }, ctx), "not verified");
-  bad(vf().verify(build({ fmt: "tpm" }).ev, ctx), "not supported");
+  bad(vf().verify(build({ fmt: "android-safetynet" }).ev, ctx), "not supported");
 });
 
 // ---- Apple App Attest (synthetic) ----

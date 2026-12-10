@@ -4,6 +4,7 @@ import type { AttestationEvidence, AttestationVerifier } from "../approver.ts";
 export * from "./android.ts";
 export * from "./webauthn.ts";
 export * from "./apple.ts";
+export * from "./tpm.ts";
 export type { ChainOptions, StatusList } from "./chain.ts";
 
 /** Routes evidence to the verifier registered for its `kind`. An unknown kind is refused. */
