@@ -3,7 +3,7 @@
 // BEFORE anything is signed. Pure TypeScript: no network, no wall clock (the clock is injected), deterministic.
 // Order of checks: provenance, intent decode, policy, velocity and novelty, then signing request and audit record.
 
-import { canonicalSha256 } from "../../../common/canonical.ts";
+import { canonicalJson, canonicalSha256 } from "../../../common/canonical.ts";
 import { auditEntryHash } from "../../../src/pure/audit-chain.ts";
 import type { AuditRow } from "../../../src/pure/audit-chain.ts";
 import { verifySignature } from "../../../src/signer/schemes.ts";
@@ -12,6 +12,10 @@ import type { QuorumPolicy, QuorumSignature } from "../../../src/signer/quorum/p
 import { intentMismatches, termsMismatches, renderClearSigning } from "../policy/clear-signing.ts";
 import type { Simulator } from "../policy/clear-signing.ts";
 import type { PaymentRequest } from "../policy/plan.ts";
+import { approvalDigest, tierFor, verifyTiered } from "./approver.ts";
+import type { Approval, ApprovalPolicy, AttestationVerifier, Tier } from "./approver.ts";
+import { MemoryStateStore } from "./state-store.ts";
+import type { Hold, StateStore } from "./state-store.ts";
 
 /** Where an instruction came from. Only an authenticated channel can authorise; everything else is data. */
 export type SourceLabel =
@@ -49,6 +53,8 @@ export interface Authority {
   expires_at: string;
   /** Approvers for holds. None of them may be the requester. */
   quorum: QuorumPolicy;
+  /** Tiered approver binding. When set, a hold is released by approvals over the approval digest and `quorum` is not used. */
+  approval?: ApprovalPolicy;
 }
 
 export interface GateConfig {
@@ -59,6 +65,10 @@ export interface GateConfig {
   mode?: "sandbox" | "live";
   /** An instruction dated further than this from now is refused. Default 300. */
   max_skew_seconds?: number;
+  /** Durable state. Default: in memory. */
+  store?: StateStore;
+  /** Required for phone-passkey approvals. */
+  attestation?: AttestationVerifier;
 }
 
 export type Decision = "allow" | "hold" | "refuse";
@@ -72,6 +82,8 @@ export interface ReceiptInput {
   clear_signing: string[];
   simulator: string;
   quorum?: { policy_sha256: string; signed: string[] };
+  /** Approvers whose tiered approvals released the hold. */
+  approvers?: string[];
   at: string;
 }
 export interface SigningRequest { instruction_sha256: string; from: string; asset: string; amount: string; recipient: string; clear_signing: string[] }
@@ -82,11 +94,10 @@ export interface GateResult {
   /** Only on allow. The caller hands it to the signer; the gate signs nothing. */
   signing_request?: SigningRequest;
   /** Only on hold. */
-  hold?: { id: string; release_not_before: string; needs: string };
+  hold?: { id: string; release_not_before: string; needs: string; approval?: { digest: string; expires_at: string; tier: Tier; display: string } };
 }
 
-interface Hold { id: string; digest: string; instruction: Instruction; authority: Authority; amount: bigint; notBefore: number; signing: SigningRequest; clear: string[] }
-type Extra = { hold?: GateResult["hold"]; signing_request?: SigningRequest; authority?: Authority; clear?: string[]; quorum?: ReceiptInput["quorum"] };
+type Extra = { approvers?: string[]; hold?: GateResult["hold"]; signing_request?: SigningRequest; authority?: Authority; clear?: string[]; quorum?: ReceiptInput["quorum"] };
 
 const plain = (x: unknown): unknown => typeof x === "bigint" ? x.toString() : Array.isArray(x) ? x.map(plain) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, plain(v)])) : x;
 
@@ -96,6 +107,9 @@ export function instructionDigest(i: Instruction): string {
 }
 /** The bytes the principal signs. */
 export const instructionMessage = (digest: string): Uint8Array => new TextEncoder().encode("boli-gate-instruction-v1\n" + digest);
+
+/** The transaction as canonical bytes: what an approval digest binds to. */
+export const txBytes = (i: Instruction): Uint8Array => new TextEncoder().encode(canonicalJson(plain({ asset: i.request.asset, amount: i.request.amount, recipient: i.request.recipient, plan: i.request.plan })));
 
 /** Two different strings a person would take for one: same length and nearly equal, or same start and end. */
 export function lookAlike(a: string, b: string): boolean {
@@ -107,23 +121,22 @@ export function lookAlike(a: string, b: string): boolean {
 }
 
 export class Gate {
-  readonly audit: AuditRow[] = [];
-  private readonly nonces = new Set<string>();
-  private readonly spend: { at: number; authority: string; amount: bigint }[] = [];
-  private readonly holds = new Map<string, Hold>();
+  private readonly store: StateStore;
   private readonly revoked = new Set<string>();
   private readonly cfg: GateConfig;
-  constructor(cfg: GateConfig) { this.cfg = cfg; }
+  constructor(cfg: GateConfig) { this.cfg = cfg; this.store = cfg.store ?? new MemoryStateStore(); }
+  get audit(): AuditRow[] { return this.store.auditRows() as AuditRow[]; }
 
   revoke(authorityId: string): void { this.revoked.add(authorityId); }
-  pendingHolds(): string[] { return [...this.holds.keys()]; }
+  pendingHolds(): string[] { return this.store.holdIds(); }
 
   private iso(): string { return new Date(this.cfg.clock()).toISOString(); }
 
   private record(actor: unknown, action: string, requestId: string | null, detail: unknown): void {
-    const prev = this.audit.length ? this.audit[this.audit.length - 1]! : null;
+    const rows = this.store.auditRows();
+    const prev = rows.length ? rows[rows.length - 1]! : null;
     const content = { mode: this.cfg.mode ?? "sandbox", actor, action, target_type: "instruction", target_id: requestId, request_id: requestId, detail, previous_hash: prev ? prev.entry_hash : null, at: this.iso() };
-    this.audit.push({ ...content, seq: this.audit.length + 1, entry_hash: auditEntryHash(content), hash_alg: "sha-256" });
+    this.store.appendAudit({ ...content, seq: rows.length + 1, entry_hash: auditEntryHash(content), hash_alg: "sha-256" });
   }
 
   /** Builds the result and appends the audit record. Every decision, refusals included, is recorded. */
@@ -131,7 +144,7 @@ export class Gate {
     const principal = i.source.kind === "channel" ? i.source.principal : null;
     const receipt_input: ReceiptInput = {
       instruction_sha256: digest, request_id: i.request.requestId, principal, authority_id: x.authority?.id ?? null, decision, reasons,
-      clear_signing: x.clear ?? [], simulator: this.cfg.simulator.id, ...(x.quorum ? { quorum: x.quorum } : {}), at: this.iso(),
+      clear_signing: x.clear ?? [], simulator: this.cfg.simulator.id, ...(x.quorum ? { quorum: x.quorum } : {}), ...(x.approvers ? { approvers: x.approvers } : {}), at: this.iso(),
     };
     this.record(actor ?? principal ?? i.source, "gate." + decision, i.request.requestId, { instruction_sha256: digest, reasons, authority: x.authority?.id ?? null });
     return { decision, reasons, receipt_input, ...(x.hold ? { hold: x.hold } : {}), ...(x.signing_request ? { signing_request: x.signing_request } : {}) };
@@ -155,8 +168,8 @@ export class Gate {
     const issued = Date.parse(i.issued_at);
     if (!Number.isFinite(issued) || Math.abs(now - issued) > skew) return refuse("The instruction is stale or not dated within the allowed window.");
     const nonceKey = principal.id + "|" + i.nonce;
-    if (this.nonces.has(nonceKey)) return refuse("This instruction was already seen (replay).");
-    this.nonces.add(nonceKey);
+    if (this.store.hasNonce(nonceKey)) return refuse("This instruction was already seen (replay).");
+    this.store.addNonce(nonceKey);
 
     // 2. Intent decode.
     const plan = i.request.plan;
@@ -185,42 +198,91 @@ export class Gate {
     }
     if (i.request.amount >= BigInt(auth.hold_at_or_above)) holdReasons.push("The amount is at or above the hold threshold.");
     const since = now - auth.window_seconds * 1000;
-    const spent = this.spend.filter((s) => s.authority === auth.id && s.at > since).reduce((t, s) => t + s.amount, 0n);
+    const spent = this.store.spentSince(auth.id, since);
     if (spent + i.request.amount > BigInt(auth.window_cap)) holdReasons.push("Payments in the last " + auth.window_seconds + " seconds would exceed the window cap.");
 
     const signing: SigningRequest = { instruction_sha256: digest, from: plan.from, asset: i.request.asset, amount: i.request.amount.toString(), recipient: to, clear_signing: clear };
     if (holdReasons.length) {
       const notBefore = now + auth.hold_delay_seconds * 1000;
       const id = digest.slice(0, 16);
-      this.holds.set(id, { id, digest, instruction: i, authority: auth, amount: i.request.amount, notBefore, signing, clear });
-      const hold = { id, release_not_before: new Date(notBefore).toISOString(), needs: auth.quorum.k + " approver signatures over the instruction digest, none from the requester" };
+      const approvalExpiry = notBefore + (auth.approval?.ttl_seconds ?? 0) * 1000;
+      const newPayee = !auth.allow_recipients.includes(to);
+      this.store.putHold({ id, digest, instruction: i, authority: auth, amount: i.request.amount, notBefore, signing, clear, newPayee, approvalExpiry });
+      const hold: NonNullable<GateResult["hold"]> = { id, release_not_before: new Date(notBefore).toISOString(), needs: auth.quorum.k + " approver signatures over the instruction digest, none from the requester" };
+      if (auth.approval) {
+        const t = tierFor(auth.approval, { amount: i.request.amount, newPayee, policyChange: false });
+        const display = clear.join("\n");
+        hold.needs = t.min + " " + t.tier + "-tier approval(s) from " + t.allowed.join(" or ") + " over the approval digest, none from the requester";
+        hold.approval = { digest: approvalDigest({ txBytes: txBytes(i), nonce: i.nonce, policyId: auth.id, expiryMs: approvalExpiry, displayText: display }), expires_at: new Date(approvalExpiry).toISOString(), tier: t.tier, display };
+      }
       return this.result(i, digest, "hold", holdReasons, { clear, authority: auth, hold });
     }
 
     // 5. Allow: the signing request, and the audit record.
-    this.spend.push({ at: now, authority: auth.id, amount: i.request.amount });
+    this.store.addSpend({ at: now, authority: auth.id, amount: i.request.amount }); // stored before the allow is recorded and returned
     return this.result(i, digest, "allow", [], { clear, authority: auth, signing_request: signing });
   }
 
+  /** Text an approver of a policy change is shown, and the gate binds into the digest. */
+  static policyChangeText(next: Authority): string { return "Replace authority " + next.id + " with: " + canonicalJson(plain({ ...next, quorum: undefined, approval: undefined })); }
+
+  /** The digest approvers sign for a change from `cur` to `c.next`. */
+  static policyChangeDigest(cur: Authority, c: { next: Authority; nonce: string; expiryMs: number }): string {
+    return approvalDigest({ txBytes: new TextEncoder().encode(canonicalJson(plain({ change: c.next, from: cur }))), nonce: c.nonce, policyId: "policy-change:" + cur.id, expiryMs: c.expiryMs, displayText: Gate.policyChangeText(c.next) });
+  }
+
+  /**
+   * A change to an authority (caps, allow list, approvers) always needs the high tier: two independent approvers on external-clear-signing or hsm.
+   * Approvers sign approvalDigest over the change as the gate renders it. Only an authority that has an approval policy can be changed this way.
+   */
+  applyPolicyChange(c: { next: Authority; nonce: string; expiryMs: number }, approvals: Approval[]): { decision: "allow" | "refuse"; reasons: string[] } {
+    const now = this.cfg.clock();
+    const idx = this.cfg.authorities.findIndex((a) => a.id === c.next.id);
+    const cur = this.cfg.authorities[idx], ap = cur?.approval;
+    const done = (decision: "allow" | "refuse", reasons: string[]) => { this.record("policy-change", "gate.policy_change." + decision, c.next.id, { reasons }); return { decision, reasons }; };
+    if (!cur || !ap) return done("refuse", ["No authority with an approval policy to change."]);
+    const nk = "policy-change|" + c.next.id + "|" + c.nonce;
+    if (this.store.hasNonce(nk)) return done("refuse", ["This change was already seen (replay)."]);
+    this.store.addNonce(nk);
+    const digest = Gate.policyChangeDigest(cur, c);
+    const v = verifyTiered(approvals, digest, ap, { amount: 0n, newPayee: false, policyChange: true }, now, c.expiryMs, this.cfg.attestation, []);
+    if (!v.ok) return done("refuse", [v.reason]);
+    this.cfg.authorities[idx] = c.next;
+    return done("allow", []);
+  }
+
   /** Releases a hold after the delay and a quorum of approvers other than the requester. Only this path releases a hold. */
-  release(holdId: string, quorum: QuorumSignature): GateResult {
-    const h = this.holds.get(holdId);
+  release(holdId: string, quorum: QuorumSignature | null, approvals: Approval[] = []): GateResult {
+    const h = this.store.getHold(holdId);
     if (!h) throw new Error("no such hold");
     const i = h.instruction, now = this.cfg.clock();
     const requester = (i.source as { principal: string }).principal;
     const policy = h.authority.quorum;
     const rec = (d: Decision, reasons: string[], x: Extra = {}) => this.result(i, h.digest, d, reasons, { clear: h.clear, authority: h.authority, ...x }, { release_of: holdId });
     const holdAgain = (why: string) => rec("hold", [why], { hold: { id: holdId, release_not_before: new Date(h.notBefore).toISOString(), needs: policy.k + " approver signatures" } });
-    if (this.revoked.has(h.authority.id) || now >= Date.parse(h.authority.expires_at)) { this.holds.delete(holdId); return rec("refuse", ["The authority was revoked or expired while the payment was held."]); }
+    if (this.revoked.has(h.authority.id) || now >= Date.parse(h.authority.expires_at)) { this.store.deleteHold(holdId); return rec("refuse", ["The authority was revoked or expired while the payment was held."]); }
     const reqKey = this.cfg.principals.find((p) => p.id === requester)?.public_key;
+    const ap = h.authority.approval;
+    if (ap) {
+      const reqKeys = [reqKey];
+      if (approvals.some((a) => ap.approvers.find((t) => t.id === a?.approverId)?.keys.some((k) => reqKeys.includes(k.publicKey)))) return rec("refuse", ["The requester cannot approve its own payment."]);
+      if (now < h.notBefore) return holdAgain("The hold delay has not passed; earliest release " + new Date(h.notBefore).toISOString() + ".");
+      const digest = approvalDigest({ txBytes: txBytes(i), nonce: i.nonce, policyId: h.authority.id, expiryMs: h.approvalExpiry, displayText: h.clear.join("\n") });
+      const v = verifyTiered(approvals, digest, ap, { amount: h.amount, newPayee: h.newPayee, policyChange: false }, now, h.approvalExpiry, this.cfg.attestation, [requester]);
+      if (!v.ok) return holdAgain("The approvals do not satisfy the " + v.tier + " tier (" + v.reason + ").");
+      this.store.addSpend({ at: now, authority: h.authority.id, amount: h.amount });
+      this.store.deleteHold(holdId);
+      return rec("allow", [], { signing_request: h.signing, approvers: v.approvers });
+    }
+    if (!quorum) return holdAgain("This authority needs a quorum.");
     const signers = Array.isArray(quorum?.signatures) ? quorum.signatures.map((s) => s.signer) : [];
     if (signers.some((s) => s === requester || policy.signers.find((p) => p.id === s)?.public_key === reqKey)) return rec("refuse", ["The requester cannot approve its own payment."]);
     if (now < h.notBefore) return holdAgain("The hold delay has not passed; earliest release " + new Date(h.notBefore).toISOString() + ".");
     if (quorum?.policy_sha256 !== quorumPolicyHash(policy)) return rec("refuse", ["The approvals are for another policy."]);
     const f = verifyQuorumOverHash(policy, h.digest, quorum);
     if (!f.valid) return holdAgain("The approvals do not meet the quorum (" + f.reason + ").");
-    this.holds.delete(holdId);
-    this.spend.push({ at: now, authority: h.authority.id, amount: h.amount });
+    this.store.addSpend({ at: now, authority: h.authority.id, amount: h.amount });
+    this.store.deleteHold(holdId);
     return rec("allow", [], { signing_request: h.signing, quorum: { policy_sha256: quorum.policy_sha256, signed: f.signed } });
   }
 }
