@@ -12,7 +12,7 @@ Checks, in order:
 
 A hold is released only by `Gate.release(holdId, quorum)`: the delay must have passed, a valid quorum (`src/signer/quorum`) over the instruction digest is required, and any approval from the requester, by id or by key, is refused. A hold with no valid quorum stays held.
 
-Tests: `test/unit/gate.test.ts` (attack table and happy path).
+Tests: `test/unit/gate.test.ts` (attack table and happy path) and `test/unit/gate-adversarial.test.ts` (property-based invariants: untrusted sources, signed-plan fidelity, replay, rolling cap, hold release, string and number tricks, audit chain, time). The clock must not go backwards: a regression is refused.
 
 ## Limits
 

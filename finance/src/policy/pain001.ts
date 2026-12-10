@@ -149,7 +149,7 @@ function account(n: Node | undefined, what: string): string {
   const id = one(n, "Id");
   const iban = one(id, "IBAN");
   if (iban) {
-    const v = shown(iban, what).replace(/ /g, "").toUpperCase();
+    const v = shown(iban, what).replace(/ /g, "").replace(/[a-z]/g, (c) => c.toUpperCase());
     if (!ibanValid(v)) throw new Pain001Error(`${what} is not a valid IBAN (its check digits do not match).`);
     return v;
   }

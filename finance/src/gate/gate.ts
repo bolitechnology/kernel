@@ -112,6 +112,8 @@ export class Gate {
   private readonly spend: { at: number; authority: string; amount: bigint }[] = [];
   private readonly holds = new Map<string, Hold>();
   private readonly revoked = new Set<string>();
+  /** Highest clock reading seen. The clock may not go backwards: a rollback would revive expired authorities and reopen the spend window. */
+  private highWater = Number.NEGATIVE_INFINITY;
   private readonly cfg: GateConfig;
   constructor(cfg: GateConfig) { this.cfg = cfg; }
 
@@ -143,6 +145,11 @@ export class Gate {
     try { digest = instructionDigest(i); } catch { digest = "malformed"; }
     const refuse = (...r: string[]) => this.result(i, digest, "refuse", r);
 
+    // 0. The clock must be a finite number and must not go backwards.
+    if (!Number.isFinite(now)) throw new Error("the gate clock is not a finite number");
+    if (now < this.highWater) return refuse("The clock went backwards, so no decision can be trusted until it catches up.");
+    this.highWater = now;
+
     // 1. Provenance.
     if (digest === "malformed") return refuse("The instruction is malformed.");
     if (i.source.kind !== "channel") return refuse("The instruction came from " + i.source.origin + " content. Content is data and cannot authorise a payment.");
@@ -158,7 +165,8 @@ export class Gate {
     if (this.nonces.has(nonceKey)) return refuse("This instruction was already seen (replay).");
     this.nonces.add(nonceKey);
 
-    // 2. Intent decode.
+    // 2. Intent decode. The amount must be a real bigint: strings, numbers and the like share a digest with the bigint but break arithmetic and comparisons.
+    if (typeof i.request.amount !== "bigint") return refuse("The amount is not a whole number of base units.");
     const plan = i.request.plan;
     if (!plan) return refuse("The request carries no plan to simulate, so its effects cannot be checked.");
     const sim = await this.cfg.simulator.simulate(plan);
@@ -207,6 +215,7 @@ export class Gate {
     const h = this.holds.get(holdId);
     if (!h) throw new Error("no such hold");
     const i = h.instruction, now = this.cfg.clock();
+    if (!Number.isFinite(now)) throw new Error("the gate clock is not a finite number");
     const requester = (i.source as { principal: string }).principal;
     const policy = h.authority.quorum;
     const rec = (d: Decision, reasons: string[], x: Extra = {}) => this.result(i, h.digest, d, reasons, { clear: h.clear, authority: h.authority, ...x }, { release_of: holdId });
@@ -215,6 +224,8 @@ export class Gate {
     const reqKey = this.cfg.principals.find((p) => p.id === requester)?.public_key;
     const signers = Array.isArray(quorum?.signatures) ? quorum.signatures.map((s) => s.signer) : [];
     if (signers.some((s) => s === requester || policy.signers.find((p) => p.id === s)?.public_key === reqKey)) return rec("refuse", ["The requester cannot approve its own payment."]);
+    if (now < this.highWater) return holdAgain("The clock went backwards; release waits until it catches up.");
+    this.highWater = now;
     if (now < h.notBefore) return holdAgain("The hold delay has not passed; earliest release " + new Date(h.notBefore).toISOString() + ".");
     if (quorum?.policy_sha256 !== quorumPolicyHash(policy)) return rec("refuse", ["The approvals are for another policy."]);
     const f = verifyQuorumOverHash(policy, h.digest, quorum);
