@@ -123,8 +123,12 @@ export class FileStateStore implements StateStore {
     const chain = verifyAuditChain([...this.mem.auditRows()]);
     if (!chain.ok) throw new StoreRefusal("chain", `The audit chain fails at seq ${chain.first_bad_seq} (${chain.reason}).`);
     if (opts.highWater) checkHighWater(this.mem.auditRows(), opts.highWater);
+    if (this.repairedTail) {
+      // Truncate through a read-write handle: an append-mode handle cannot be truncated on Windows (EPERM).
+      const f = openSync(path, "r+");
+      try { ftruncateSync(f, Buffer.byteLength(text.slice(0, end), "utf8")); fsyncSync(f); } finally { closeSync(f); }
+    }
     this.fd = openSync(path, "a+");
-    if (this.repairedTail) { ftruncateSync(this.fd, Buffer.byteLength(text.slice(0, end), "utf8")); fsyncSync(this.fd); }
   }
 
   private apply(r: Rec): void {
