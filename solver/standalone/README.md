@@ -134,9 +134,12 @@ run are in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 | `segwit-80` | CPU, 16 threads | 58 M trials/s | about 64 s | mined; five-run mean 82.5 s at 8 threads | regtest |
 | `segwit-88` | GPU | 1.92e9 trials/s | about 8 min | mined; one run, 649 s (1.18e12 trials) | regtest |
 | `segwit-91` | GPU | 2.37e9 trials/s | about 48 min | mined; one run, 187 s, an early draw at 6% of the expected trials | regtest |
-| `segwit-80` | CPU | | | transaction ids are listed here when the public run is published | testnet4 |
+| `segwit-80` | CPU, 24 threads | | | mined; one run, 339 s (1.32e10 trials); tx [18ebe12f...e198](https://mempool.space/testnet4/tx/18ebe12fae0f345ae898efda4c5e69d25508fd37cb6a6703567b9d27fe15e198), block 165802 | testnet4 |
+| `segwit-88` | GPU (Windows OpenCL driver) | | | mined; one run, 3.3 s (2.70e9 trials, a very early draw, far below the 1.18e12 expected); tx [d5e18bd0...b9fb5](https://mempool.space/testnet4/tx/d5e18bd09285791c9f499c48570f5db1279a5fc76fe502788bfcf302820b9fb5), block 165802 | testnet4 |
 
 Every mined spend was first allowed by `testmempoolaccept`, and its three changed variants were refused.
+
+The two testnet4 spends were each allowed by `testmempoolaccept`; for them the script tried one changed variant (the output value), which was refused ("Signature must be zero for failed CHECK(MULTI)SIG operation"). Both are public on testnet4 with test funds only. The solve times are single runs and the 88-bit one was a lucky draw, so do not read them as typical.
 
 ## Transaction size and standardness
 
