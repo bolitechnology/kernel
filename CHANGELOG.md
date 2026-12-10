@@ -4,6 +4,7 @@ All notable changes to this repository are recorded here. Versions follow the ke
 
 ## Unreleased
 
+- State ledger: `StateLedger.restore` refuses a snapshot with fewer records than were already stored, or behind an optional high-water mark (records, counter), with reason `rollback`. Tests in `test/unit/state-ledger.test.ts`.
 - Bitcoin solver: known-answer vectors (`solver/vectors/lock.json`, `solver/tests/vectors.rs`).
 - `tools/make-bitcoin-vault.ts` writes the stand-alone Bitcoin tree published at
   https://github.com/bolitechnology/bitcoin-vault from `solver/` and `solver/standalone/`.

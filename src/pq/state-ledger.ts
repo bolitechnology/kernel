@@ -66,7 +66,10 @@ export class StateLedger {
   private held(id: string): Held { const h = this.keys.get(id); if (!h) throw new StateRefusal("unknown_key", `No state key ${id}.`); return h; }
 
   /** Rebuilds a key and its records as the store holds them. The records are checked again. */
-  restore(input: Omit<StateKey, "fallback" | "events"> & { fallback?: FallbackKey | null; events?: StateEvent[] }, alreadyStored: number): void {
+  restore(input: Omit<StateKey, "fallback" | "events"> & { fallback?: FallbackKey | null; events?: StateEvent[] }, alreadyStored: number, floor?: { records: number; counter: number }): void {
+    // A snapshot older than what was already stored or acknowledged would hand out indices that were signed since: refuse it.
+    if (input.records.length < alreadyStored) throw new StateRefusal("rollback", `Restored ${input.id} holds ${input.records.length} records but ${alreadyStored} were stored: the snapshot is older than the store.`);
+    if (floor && (input.records.length < floor.records || input.records.reduce((m, r) => Math.max(m, r.counter), 0) < floor.counter)) throw new StateRefusal("rollback", `Restored ${input.id} is behind the high-water mark (${floor.records} records, counter ${floor.counter}).`);
     const key: StateKey = { ...input, fallback: input.fallback ?? null, events: input.events ?? [] };
     this.storedEvents.set(key.id, key.events.length);
     const progress = emptyProgress();
