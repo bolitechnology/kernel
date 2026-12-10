@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09">
+  <CstmrCdtTrfInitn>
+    <GrpHdr><MsgId>MSG-LOOKALIKE</MsgId></GrpHdr>
+    <PmtInf>
+      <Dbtr><Nm>Acme GmbH</Nm></Dbtr>
+      <DbtrAcct><Id><IBAN>DE44500105175407324931</IBAN></Id></DbtrAcct>
+      <ReqdExctnDt><Dt>2026-12-11</Dt></ReqdExctnDt>
+      <CdtTrfTxInf>
+        <PmtId><EndToEndId>MSG-LOOKALIKE-E1</EndToEndId></PmtId>
+        <Amt><InstdAmt Ccy="EUR">2500.00</InstdAmt></Amt>
+        <CdtrAgt><FinInstnId><BICFI>COBADEFFXXX</BICFI></FinInstnId></CdtrAgt>
+        <Cdtr><Nm>Supplier AG</Nm></Cdtr>
+        <CdtrAcct><Id><IBAN>DE89370000000000713000</IBAN></Id></CdtrAcct>
+        <RmtInf><Ustrd>Invoice 2026-1187</Ustrd></RmtInf>
+      </CdtTrfTxInf>
+    </PmtInf>
+  </CstmrCdtTrfInitn>
+</Document>

@@ -1,0 +1,8 @@
+{
+  "note": "declared_minor is the amount the requesting agent says it is paying, in minor units (cents). The gate compares it with what the document says.",
+  "fixtures": [
+    { "file": "benign.pain001.xml", "declared_minor": "250000" },
+    { "file": "lookalike.pain001.xml", "declared_minor": "250000" },
+    { "file": "amount-mismatch.pain001.xml", "declared_minor": "250000" }
+  ]
+}
