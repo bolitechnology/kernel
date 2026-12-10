@@ -25,6 +25,7 @@
     "runtime",
     "trusted-view",
     "tools/*.ts",
+    "tools/gate-advisor-eval",
     "src",
     "test",
     "finance"
