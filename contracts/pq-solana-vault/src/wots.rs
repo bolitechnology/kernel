@@ -37,9 +37,12 @@ fn prf(seed: &[u8], a: &Adrs) -> [u8; 32] {
 }
 
 fn xor(a: &[u8; 32], b: &[u8; 32]) -> [u8; 32] {
+    // Four 64-bit words instead of 32 byte steps: same result, far fewer SBF instructions (no SIMD on SBF).
     let mut o = [0u8; 32];
-    for i in 0..32 {
-        o[i] = a[i] ^ b[i];
+    for i in 0..4 {
+        let x = u64::from_ne_bytes(a[8 * i..8 * i + 8].try_into().unwrap())
+            ^ u64::from_ne_bytes(b[8 * i..8 * i + 8].try_into().unwrap());
+        o[8 * i..8 * i + 8].copy_from_slice(&x.to_ne_bytes());
     }
     o
 }
