@@ -61,6 +61,8 @@ export class PlanSimulator implements Simulator {
   simulate(plan: TxPlan): SimulationResult {
     // A plan that carries a bank payment instruction is read from the document, never from its side lists.
     if (plan.pain001 !== undefined) return new Pain001Reader().simulate(plan);
+    // A raw EVM call or Solana vault spend is what would be signed; the lists beside it are only claims. This reader cannot decode it, so it must not vouch for it.
+    if (plan.evm !== undefined || plan.solanaVault !== undefined) return { ok: false, effects: [], error: "the plan carries a raw chain transaction that this list reader cannot decode; use the matching decoder" };
     const effects: Effect[] = [];
     for (const t of plan.transfers) effects.push({ type: "transfer", asset: t.asset, amount: t.amount.toString(), from: plan.from, to: t.to });
     for (const a of plan.approvals ?? []) effects.push({ type: "approval", asset: a.asset, spender: a.spender, amount: a.amount.toString() });
