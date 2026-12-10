@@ -12,7 +12,32 @@ Checks, in order:
 
 A hold is released only by `Gate.release(holdId, quorum)`: the delay must have passed, a valid quorum (`src/signer/quorum`) over the instruction digest is required, and any approval from the requester, by id or by key, is refused. A hold with no valid quorum stays held.
 
-Tests: `test/unit/gate.test.ts` (attack table and happy path).
+Tests: `test/unit/gate.test.ts` (attack table and happy path), `test/unit/gate-advisors.test.ts` and `test/unit/gate-advisor-models.test.ts` (advisors).
+
+## Advisors (optional, friction only)
+
+`advisors/` holds model-backed advisors the gate can consult through `GateConfig.advisors`. The rule is one-directional: an advisor can add friction and nothing else.
+
+- The contract (`advisors/types.ts`): `advise(instruction, history, context)` returns `{signals: [{kind, score 0..1, calibrated?, reason}], effect: "none" | "hold" | "escalate"}`. No type says allow, lifts a refusal, releases a hold, or names a payee or amount. The advisor receives a frozen read-only projection built by the gate, so it cannot change what is signed.
+- The run-time guard (`advisors/guard.ts`) rejects the whole output on any unknown key (an extra `allow`, `amount`, `decision`), a non-finite or out-of-range score, an unknown effect, a thrown error or a timeout. The gate itself never reads anything from advice other than the effect and the signals.
+- Order: advisors run only after provenance, intent decode and policy. A refusal stays a refusal and no advisor is called. An allow can become a hold; a hold stays a hold (advisors can lengthen the delay with `escalate`, by `escalate_delay_factor`, default 2). Release still goes only through `Gate.release` with the quorum.
+- Fail closed: if a critical advisor fails, times out or returns malformed output, an instruction at or above `fail_closed_at_or_above` (base units, one value or one per asset, default `"0"` = everything) is held. Below the tier the deterministic result stands. Each run (id, status ok/error/timeout/malformed, effect, signals with scores as fixed-point strings) is written into the audit record.
+- Advisors: `ForecastAdvisor` (Chronos-3 `POST /forecasts`; only `chronos-3-*` ids are accepted; escalates outside the [p05, p95] band, configurable); `EmbeddingAdvisor` (embeddinggemma-2; a payee that is not known but very near a known one is held); `DecisionAdvisor` (typed questions needs_review / tactic / severity, each with `none_of_these`; options de-duplicated before sending; calibration hook with temperature and isotonic placeholders; runs against an injected `DecisionClient`, no live client until a decision model is served); `ExplainerAdvisor` (qwen4-35b-a3b; writes a human-readable reason for a hold, strict JSON `{explanation, effect: none|escalate}`, not critical).
+- Untrusted text: the decision and explainer models get gate-parsed numbers, booleans and a fixed vocabulary of reason codes (`advisors/facts.ts`). The embedding advisor sees only the payee identifier. Memo and other free text from the requester are never sent to any model.
+- Live use: `PlatformClient` reads the key from the environment variable `BOLI_TZL_KEY`, sends it as a bearer token, and never logs or echoes it. It uses `/forecasts`, which returns no signed receipt; if `/time/forecasts` is adopted later, its receipt id must be stored in the audit record first.
+- Evaluation: `node --experimental-strip-types tools/gate-advisor-eval/index.ts` generates synthetic series with slow-drip, new-payee and amount-ramp attacks and prints detection and false-hold rates beside a rolling z-score baseline. Offline it uses simple stand-ins, not the real models; with `BOLI_TZL_KEY` set it uses the live client (default 10 trials per scenario).
+
+### Advisor limits
+
+- Advisors cannot make a payment safe. They can only make a risky one slower. A good attacker who stays inside the learned band, uses a known payee and keeps the amount normal passes every advisor (the slow-drip result in the evaluation shows it).
+- A statistical forecast flags about 10% of honest payments by construction at p05/p95. That is a false-hold rate paid in operator time; widen the band to trade it for misses.
+- Chronos-3 sees amounts only, not payees, dates or purpose. Amounts are converted to JavaScript numbers, so amounts above 2^53 base units lose precision.
+- Embedding similarity of addresses and IBANs is weak: these strings are not language. It catches some look-alikes and misses others; it is an addition to `lookAlike`, not a replacement.
+- The decision model is not served yet. Scores are not probabilities unless `calibrated` is true, and the calibrators are placeholders fitted on synthetic data only. The reported calibration error comes from a synthetic model and says nothing about a real one.
+- The response layout of `/forecasts` quantiles (level by step) is read from the OpenAPI schema and not yet checked against a live answer.
+- The advisor timeout uses the real clock; the rest of the gate takes an injected clock. Holds raised by an advisor are not re-checked at release.
+- The explainer only runs when the deterministic checks already held; a hold raised only by another advisor gets no explanation. Its text is cleaned (printable ASCII, 400 characters, no links) but is still model output: show it as text, never as markup.
+- Advisor history is the gate in-memory history of allowed payments; a restart empties it unless seeded with `advisors.history`.
 
 ## Limits
 

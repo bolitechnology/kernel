@@ -12,6 +12,8 @@ import type { QuorumPolicy, QuorumSignature } from "../../../src/signer/quorum/p
 import { intentMismatches, termsMismatches, renderClearSigning } from "../policy/clear-signing.ts";
 import type { Simulator } from "../policy/clear-signing.ts";
 import type { PaymentRequest } from "../policy/plan.ts";
+import { runAdvisor } from "./advisors/guard.ts";
+import type { AdvisorConfig, AdvisorContext, AdvisorInstruction, AdvisorRun, HoldCode, StoredHistory } from "./advisors/types.ts";
 
 /** Where an instruction came from. Only an authenticated channel can authorise; everything else is data. */
 export type SourceLabel =
@@ -59,6 +61,8 @@ export interface GateConfig {
   mode?: "sandbox" | "live";
   /** An instruction dated further than this from now is refused. Default 300. */
   max_skew_seconds?: number;
+  /** Optional advisors. They run after the deterministic checks and can only add friction: allow becomes hold, nothing else changes. */
+  advisors?: AdvisorConfig;
 }
 
 export type Decision = "allow" | "hold" | "refuse";
@@ -86,7 +90,7 @@ export interface GateResult {
 }
 
 interface Hold { id: string; digest: string; instruction: Instruction; authority: Authority; amount: bigint; notBefore: number; signing: SigningRequest; clear: string[] }
-type Extra = { hold?: GateResult["hold"]; signing_request?: SigningRequest; authority?: Authority; clear?: string[]; quorum?: ReceiptInput["quorum"] };
+type Extra = { advisors?: unknown[]; hold?: GateResult["hold"]; signing_request?: SigningRequest; authority?: Authority; clear?: string[]; quorum?: ReceiptInput["quorum"] };
 
 const plain = (x: unknown): unknown => typeof x === "bigint" ? x.toString() : Array.isArray(x) ? x.map(plain) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, plain(v)])) : x;
 
@@ -112,8 +116,9 @@ export class Gate {
   private readonly spend: { at: number; authority: string; amount: bigint }[] = [];
   private readonly holds = new Map<string, Hold>();
   private readonly revoked = new Set<string>();
+  private readonly history: StoredHistory[];
   private readonly cfg: GateConfig;
-  constructor(cfg: GateConfig) { this.cfg = cfg; }
+  constructor(cfg: GateConfig) { this.cfg = cfg; this.history = [...(cfg.advisors?.history ?? [])]; }
 
   revoke(authorityId: string): void { this.revoked.add(authorityId); }
   pendingHolds(): string[] { return [...this.holds.keys()]; }
@@ -133,8 +138,35 @@ export class Gate {
       instruction_sha256: digest, request_id: i.request.requestId, principal, authority_id: x.authority?.id ?? null, decision, reasons,
       clear_signing: x.clear ?? [], simulator: this.cfg.simulator.id, ...(x.quorum ? { quorum: x.quorum } : {}), at: this.iso(),
     };
-    this.record(actor ?? principal ?? i.source, "gate." + decision, i.request.requestId, { instruction_sha256: digest, reasons, authority: x.authority?.id ?? null });
+    this.record(actor ?? principal ?? i.source, "gate." + decision, i.request.requestId, { instruction_sha256: digest, reasons, authority: x.authority?.id ?? null, ...(x.advisors ? { advisors: x.advisors } : {}) });
     return { decision, reasons, receipt_input, ...(x.hold ? { hold: x.hold } : {}), ...(x.signing_request ? { signing_request: x.signing_request } : {}) };
+  }
+
+  private remember(i: Instruction, auth: Authority): void {
+    this.history.push({ principal: auth.principal, asset: i.request.asset, at: this.cfg.clock(), amount: i.request.amount.toString(), recipient: i.request.recipient });
+  }
+
+  /** Runs the advisors and appends hold reasons for friction they ask for. Never removes a reason, never touches the request. */
+  private async advise(i: Instruction, auth: Authority, to: string, codes: HoldCode[], holdReasons: string[]): Promise<{ summary?: unknown[]; escalated: boolean }> {
+    const c = this.cfg.advisors;
+    if (!c || !c.advisors.length) return { escalated: false };
+    const view: AdvisorInstruction = { requestId: i.request.requestId, principal: auth.principal, asset: i.request.asset, amount: i.request.amount.toString(), recipient: to };
+    const hist = this.history.filter((h) => h.principal === auth.principal && h.asset === i.request.asset).map(({ at, amount, recipient, payee_name }) => ({ at, amount, recipient, ...(payee_name ? { payee_name } : {}) }));
+    const ctx: AdvisorContext = { deterministic: { decision: holdReasons.length ? "hold" : "allow", codes } };
+    const runs: AdvisorRun[] = await Promise.all(c.advisors.map((a) => runAdvisor(a, view, hist, ctx, c.timeout_ms ?? 2000)));
+    const tierCfg = c.fail_closed_at_or_above ?? "0";
+    const tier = BigInt(typeof tierCfg === "string" ? tierCfg : tierCfg[i.request.asset] ?? "0");
+    const above = i.request.amount >= tier;
+    let escalated = false;
+    for (const r of runs) {
+      if (r.status !== "ok") { if (r.critical && above) holdReasons.push("Advisor " + r.id + " did not give a usable answer (" + r.status + ") and the amount is at or above the advisor value tier, so it is held."); continue; }
+      if (r.advice.effect === "none") continue;
+      if (r.advice.effect === "escalate") escalated = true;
+      holdReasons.push("Advisor " + r.id + " asks for " + (r.advice.effect === "escalate" ? "escalated review" : "a hold") + ": " + r.advice.signals.map((s) => s.reason).filter(Boolean).join(" ").slice(0, 300));
+    }
+    // Scores are written as fixed-point strings so the audit entry stays exact.
+    const summary = runs.map((r) => ({ id: r.id, status: r.status, effect: r.advice.effect, signals: r.advice.signals.map((s) => ({ kind: s.kind, score: s.score.toFixed(4), calibrated: s.calibrated === true })) }));
+    return { summary, escalated };
   }
 
   async evaluate(i: Instruction): Promise<GateResult> {
@@ -178,28 +210,33 @@ export class Gate {
 
     // 4. Velocity and novelty: anything here is a hold, never an allow.
     const holdReasons: string[] = [];
+    const codes: HoldCode[] = [];
     const to = i.request.recipient;
     if (!auth.allow_recipients.includes(to)) {
       const twin = auth.allow_recipients.find((a) => lookAlike(a, to));
       holdReasons.push(twin ? "The beneficiary " + to + " looks like the approved " + twin + " but is not it (possible address poisoning)." : "The beneficiary " + to + " is new.");
+      codes.push(twin ? "lookalike_beneficiary" : "new_beneficiary");
     }
-    if (i.request.amount >= BigInt(auth.hold_at_or_above)) holdReasons.push("The amount is at or above the hold threshold.");
+    if (i.request.amount >= BigInt(auth.hold_at_or_above)) { holdReasons.push("The amount is at or above the hold threshold."); codes.push("amount_over_hold_threshold"); }
     const since = now - auth.window_seconds * 1000;
     const spent = this.spend.filter((s) => s.authority === auth.id && s.at > since).reduce((t, s) => t + s.amount, 0n);
-    if (spent + i.request.amount > BigInt(auth.window_cap)) holdReasons.push("Payments in the last " + auth.window_seconds + " seconds would exceed the window cap.");
+    if (spent + i.request.amount > BigInt(auth.window_cap)) { holdReasons.push("Payments in the last " + auth.window_seconds + " seconds would exceed the window cap."); codes.push("window_cap"); }
 
     const signing: SigningRequest = { instruction_sha256: digest, from: plan.from, asset: i.request.asset, amount: i.request.amount.toString(), recipient: to, clear_signing: clear };
+    // 4b. Advisors. Only after the deterministic checks, and only able to turn an allow into a hold, or lengthen a hold.
+    const adv = await this.advise(i, auth, to, codes, holdReasons);
     if (holdReasons.length) {
-      const notBefore = now + auth.hold_delay_seconds * 1000;
+      const notBefore = now + auth.hold_delay_seconds * 1000 * (adv.escalated ? Math.max(1, this.cfg.advisors?.escalate_delay_factor ?? 2) : 1);
       const id = digest.slice(0, 16);
       this.holds.set(id, { id, digest, instruction: i, authority: auth, amount: i.request.amount, notBefore, signing, clear });
       const hold = { id, release_not_before: new Date(notBefore).toISOString(), needs: auth.quorum.k + " approver signatures over the instruction digest, none from the requester" };
-      return this.result(i, digest, "hold", holdReasons, { clear, authority: auth, hold });
+      return this.result(i, digest, "hold", holdReasons, { clear, authority: auth, hold, ...(adv.summary ? { advisors: adv.summary } : {}) });
     }
 
     // 5. Allow: the signing request, and the audit record.
     this.spend.push({ at: now, authority: auth.id, amount: i.request.amount });
-    return this.result(i, digest, "allow", [], { clear, authority: auth, signing_request: signing });
+    this.remember(i, auth);
+    return this.result(i, digest, "allow", [], { clear, authority: auth, signing_request: signing, ...(adv.summary ? { advisors: adv.summary } : {}) });
   }
 
   /** Releases a hold after the delay and a quorum of approvers other than the requester. Only this path releases a hold. */
@@ -221,6 +258,7 @@ export class Gate {
     if (!f.valid) return holdAgain("The approvals do not meet the quorum (" + f.reason + ").");
     this.holds.delete(holdId);
     this.spend.push({ at: now, authority: h.authority.id, amount: h.amount });
+    this.remember(h.instruction, h.authority);
     return rec("allow", [], { signing_request: h.signing, quorum: { policy_sha256: quorum.policy_sha256, signed: f.signed } });
   }
 }
