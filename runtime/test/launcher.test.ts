@@ -8,7 +8,7 @@
 // directory for the software TPM's socket where the default temporary directory is not allowed.
 
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -19,7 +19,8 @@ import { attest, Launcher } from "../launcher.ts";
 
 const BIN = process.env.RUNTIME_BIN, GUARD = process.env.RUNTIME_GUARD, VERIFIER = process.env.RUNTIME_VERIFIER;
 const have = [BIN, GUARD, VERIFIER].every((p) => p && existsSync(p));
-const swtpm = ["/usr/bin/swtpm", "/usr/local/bin/swtpm"].find((p) => existsSync(p));
+const swtpm = [process.env.SWTPM_BIN, "/usr/bin/swtpm", "/usr/local/bin/swtpm", "/opt/homebrew/bin/swtpm"]
+  .find((p): p is string => Boolean(p && existsSync(p)));
 const skip = have ? false : "needs RUNTIME_BIN, RUNTIME_GUARD and RUNTIME_VERIFIER";
 const skipTpm = have && swtpm ? false : "needs the launcher files and swtpm";
 const sha = (path: string) => sha256Hex(readFileSync(path));
@@ -63,11 +64,31 @@ async function withSoftwareTpm<T>(fn: (tcti: string, dir: string) => Promise<T> 
   const dir = mkdtempSync(join(tmp(), "kernel-swtpm-"));
   const sock = join(dir, "sock");
   const tpm = spawn(swtpm!, ["socket", "--tpm2", "--tpmstate", `dir=${dir}`, "--ctrl", `type=unixio,path=${sock}.ctrl`, "--server", `type=unixio,path=${sock}`, "--flags", "startup-clear"], { stdio: "ignore" });
+  const closed = new Promise<void>((resolve) => tpm.once("close", () => resolve()));
   try {
-    for (let i = 0; i < 100 && !(existsSync(sock) && existsSync(`${sock}.ctrl`)); i++) await new Promise((r) => setTimeout(r, 50));
-    return await fn(`swtpm:path=${sock}`, dir);
+    // A socket file can exist while the software TPM is still starting.
+    // Probe only this fresh emulator with a read-only capability request.
+    const transport = "swtpm:path=" + sock;
+    const deadline = Date.now() + 12000;
+    let ready = false;
+    let lastFailure: unknown;
+    while (!ready && tpm.exitCode === null && tpm.signalCode === null && Date.now() < deadline) {
+      if (existsSync(sock) && existsSync(sock + ".ctrl")) {
+        try {
+          execFileSync("tpm2_getcap", ["-T", transport, "properties-fixed"], { stdio: "ignore", timeout: 2500 });
+          ready = true;
+        } catch (e) {
+          if ((e as NodeJS.ErrnoException).code === "ENOENT") throw e;
+          lastFailure = e;
+        }
+      }
+      if (!ready) await new Promise((r) => setTimeout(r, 125));
+    }
+    if (!ready) throw Error("The new software TPM was unavailable for a read-only capability check.", { cause: lastFailure });
+    return await fn(transport, dir);
   } finally {
     tpm.kill();
+    await closed; // The emulator saves its final state before exiting.
     rmSync(dir, { recursive: true, force: true });
   }
 }

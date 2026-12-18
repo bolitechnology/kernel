@@ -81,14 +81,22 @@ clear-signing reason (`transaction_mismatch`, `descriptor_hash`, `descriptor_mal
 `{ type: "size", height }`: the height of the view's card, so the host can size the frame. Approval needs the
 whole card visible, so a frame cut short cannot be approved in.
 
+The host may opt into a fixed height with `fitContainer: true` and an explicitly sized slot. The frame
+then opens with `?layout=pages` and sends no size messages. If the whole review would exceed the available
+height, the trusted document groups consecutive signed rows into steps. Every step repeats the title,
+origin and verification summary. Only the last step offers approval. Back returns to the previous step.
+A resize restarts the sequence. A field that cannot fit on a single step prevents approval.
+
 ## 3. Rules the view keeps
 
 1. Nothing the host sends is rendered as markup: every value is set as text.
 2. The lines shown are produced by the verifier module's clear-signing check from the signed transaction and
    the descriptor the receipt names.
-3. Approve is enabled only after the view has been shown for 500 ms and, where the browser reports it
-   (IntersectionObserver version 2), only while the frame is fully visible and not covered.
-4. One decision per request. A scripted click before the view is armed is ignored.
+3. Next and Approve require at least 500 ms of visibility on the current step. The observer threshold
+   is 99% to allow for rounding at subpixel boundaries. Browsers with visibility tracking must also
+   report the card as unobscured. Without IntersectionObserver, approval stays disabled.
+4. Each frame accepts one request and returns at most one decision. Clicks before arming are ignored.
+5. The view rechecks statement expiry through the final click. An expired request can only be closed.
 
 ## 4. Rules the host keeps (`trusted-view/host`, `verifyDecision`)
 

@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -47,6 +47,7 @@ test("a decision releases a held action only when approved, for this hold and th
 test("the vendoring tool copies what a manifest names, writes the lock, and the check sees a changed file", (t) => {
   const tool = fileURLToPath(new URL("../../tools/vendor-kernel.mjs", import.meta.url));
   const root = mkdtempSync(join(tmpdir(), "kernel-consumer-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
   writeFileSync(join(root, "kernel.vendor.json"), JSON.stringify({ dir: "third/vendor", paths: ["common/canonical.ts", "trusted-view/host"] }));
   const made = spawnSync(process.execPath, [tool, root], { encoding: "utf8" });
   if (made.status === 1 && made.stderr.includes("uncommitted changes")) return t.skip("the kernel checkout has uncommitted changes");
@@ -55,9 +56,18 @@ test("the vendoring tool copies what a manifest names, writes the lock, and the 
   assert.match(lock.kernel_commit, /^[0-9a-f]{40}$/);
   assert.deepEqual(Object.keys(lock.files).sort(), ["kernel/LICENSE-APACHE", "kernel/LICENSE-MIT", "kernel/NOTICE", "kernel/common/canonical.ts", "kernel/tools/vendor-kernel.mjs", "kernel/trusted-view/host/approval.ts", "kernel/trusted-view/host/view.ts"]);
   const vendored = join(root, "third/vendor/kernel/tools/vendor-kernel.mjs");
-  assert.equal(spawnSync(process.execPath, [vendored, "--check", root], { encoding: "utf8" }).status, 0);
+  const clean = spawnSync(process.execPath, [vendored, "--check", root], { encoding: "utf8" });
+  assert.equal(clean.status, 0, clean.stderr);
+  assert.match(clean.stdout, /matches kernel.lock.json/);
   writeFileSync(join(root, "third/vendor/kernel/common/canonical.ts"), "// edited\n");
   const bad = spawnSync(process.execPath, [vendored, "--check", root], { encoding: "utf8" });
+  if (process.platform !== "win32") {
+    const alias = join(root, "check.mjs");
+    symlinkSync(vendored, alias);
+    const throughAlias = spawnSync(process.execPath, [alias, "--check", root], { encoding: "utf8" });
+    assert.equal(throughAlias.status, 1);
+    assert.match(throughAlias.stderr, /changed: kernel\/common\/canonical\.ts/);
+  }
   assert.equal(bad.status, 1);
   assert.match(bad.stderr, /changed: kernel\/common\/canonical\.ts/);
 });

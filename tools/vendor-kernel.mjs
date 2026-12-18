@@ -14,7 +14,7 @@
 // commit and the SHA-256 of every vendored file; --check compares the files with it and changes nothing.
 // Nothing under <dir>/kernel or <dir>/verifier-core is edited by hand.
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,7 +49,10 @@ export function checkLock(root = process.cwd()) {
   return problems;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// argv may contain an alias (e.g. /var on macOS) while the loader resolves it.
+// Older Node 22 releases do not yet expose import.meta.main.
+const invoked = process.argv[1];
+if (import.meta.main ?? (invoked && existsSync(invoked) && realpathSync(invoked) === realpathSync(fileURLToPath(import.meta.url)))) {
   const args = process.argv.slice(2);
   if (args[0] === "--check") {
     const problems = checkLock(resolve(args[1] ?? "."));
