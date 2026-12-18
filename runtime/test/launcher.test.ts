@@ -19,7 +19,8 @@ import { attest, Launcher } from "../launcher.ts";
 
 const BIN = process.env.RUNTIME_BIN, GUARD = process.env.RUNTIME_GUARD, VERIFIER = process.env.RUNTIME_VERIFIER;
 const have = [BIN, GUARD, VERIFIER].every((p) => p && existsSync(p));
-const swtpm = ["/usr/bin/swtpm", "/usr/local/bin/swtpm"].find((p) => existsSync(p));
+const swtpm = [process.env.SWTPM_BIN, "/usr/bin/swtpm", "/usr/local/bin/swtpm", "/opt/homebrew/bin/swtpm"]
+  .find((p): p is string => Boolean(p && existsSync(p)));
 const skip = have ? false : "needs RUNTIME_BIN, RUNTIME_GUARD and RUNTIME_VERIFIER";
 const skipTpm = have && swtpm ? false : "needs the launcher files and swtpm";
 const sha = (path: string) => sha256Hex(readFileSync(path));
