@@ -74,25 +74,125 @@ const targets: string[] = config.hosts.includes(embedder) ? [embedder] : config.
 interface Current { nonce: string; origin: string; valid: boolean; reason: string | null; clear: any; txHash: string | null; decided: boolean; expiresAt: number }
 let armedAt = 0, current: Current | null = null;
 let visible = false;
+let observer: IntersectionObserver | undefined;
 const visibilityGated = "IntersectionObserver" in window;
 if (visibilityGated) {
   // A fractional offset can cost a pixel. The geometry check is required even
   // when the browser also detects a covering element (visibility tracking).
   const tracksOcclusion = "isVisible" in IntersectionObserverEntry.prototype;
   const options = tracksOcclusion ? { trackVisibility: true, delay: 100 } : {};
-  new IntersectionObserver((entries) => {
+  observer = new IntersectionObserver((entries) => {
     const entry = entries.at(-1) as (IntersectionObserverEntry & { isVisible?: boolean }) | undefined;
     const next = !!entry && entry.isIntersecting && entry.intersectionRatio >= 0.99 &&
       (!tracksOcclusion || entry.isVisible === true);
     if (next && !visible) armedAt = performance.now() + 500;
     visible = next;
     refreshApprove();
-  }, { threshold: [0.99], ...options }).observe(document.querySelector(".card")!);
+  }, { threshold: [0.99], ...options });
+  observer.observe(document.querySelector(".card")!);
 }
 document.addEventListener("visibilitychange", () => {
   armedAt = performance.now() + 500;
   refreshApprove();
 });
+// Constrained hosts opt into a fixed viewport. The trusted document alone
+// controls the sequence. A short frame cannot skip a field or approve a
+// partially obscured page. Changing geometry starts again at the first page.
+const paged = new URLSearchParams(location.search).get("layout") === "pages";
+const card = document.querySelector<HTMLElement>(".card")!;
+const nextPage = $("next") as HTMLButtonElement;
+const backPage = $("back") as HTMLButtonElement;
+const approveButton = $("approve") as HTMLButtonElement;
+let pageNumber = 0;
+let groups: HTMLTableRowElement[][] = [];
+let fits = true;
+let layoutWidth = 0, layoutHeight = 0;
+function armPage() {
+  visible = false;
+  armedAt = performance.now() + 500;
+  observer?.takeRecords();
+  observer?.disconnect();
+  observer?.observe(card);
+}
+function displayPage(index: number) {
+  pageNumber = index;
+  const last = index === groups.length - 1;
+  groups.forEach((rows, i) => { for (const tr of rows) tr.hidden = i !== index; });
+  backPage.hidden = groups.length < 2;
+  backPage.disabled = index === 0;
+  nextPage.hidden = last;
+  nextPage.disabled = true;
+  approveButton.hidden = !last;
+  approveButton.disabled = true;
+  $("progress").hidden = groups.length < 2;
+  $("progress").textContent = "Step " + (index + 1) + " of " + groups.length;
+  document.documentElement.dataset.page = String(index + 1);
+  document.documentElement.dataset.pages = String(groups.length);
+  armPage();
+  refreshApprove();
+}
+function layoutPages() {
+  if (!paged || !current?.valid || current.decided) return;
+  document.documentElement.dataset.layout = "pages";
+  layoutWidth = innerWidth;
+  layoutHeight = innerHeight;
+  const rows = [...document.querySelectorAll<HTMLTableRowElement>("#lines tr")];
+  const withinViewport = () => card.getBoundingClientRect().height <= innerHeight - 2 && document.documentElement.scrollWidth <= innerWidth;
+  for (const tr of rows) tr.hidden = false;
+  nextPage.hidden = true;
+  backPage.hidden = true;
+  approveButton.hidden = false;
+  $("progress").hidden = true;
+  $("space").hidden = true;
+  fits = true;
+  groups = [rows];
+  if (!withinViewport()) {
+    // Reserve room for the largest set of controls (Back, Approve and Reject).
+    $("progress").textContent = "Step " + rows.length + " of " + rows.length;
+    $("progress").hidden = false;
+    backPage.hidden = false;
+    for (const tr of rows) tr.hidden = true;
+    const pages: HTMLTableRowElement[][] = [[]];
+    if (!rows.length || !withinViewport()) fits = false;
+    for (const tr of rows) {
+      tr.hidden = false;
+      if (!withinViewport()) {
+        const previous = pages.at(-1)!;
+        if (!previous.length) { fits = false; break; }
+        for (const old of previous) old.hidden = true;
+        pages.push([]);
+        if (!withinViewport()) { fits = false; break; }
+      }
+      pages.at(-1)!.push(tr);
+    }
+    if (!fits) {
+      for (const tr of rows) tr.hidden = false;
+      backPage.hidden = true;
+      approveButton.hidden = true;
+      approveButton.disabled = true;
+      $("progress").hidden = true;
+      $("space").hidden = false;
+      delete document.documentElement.dataset.page;
+      delete document.documentElement.dataset.pages;
+      refreshApprove();
+      return;
+    }
+    groups = pages;
+  }
+  displayPage(0);
+}
+nextPage.onclick = () => {
+  refreshApprove();
+  if (!current?.valid || current.decided || nextPage.disabled || pageNumber + 1 >= groups.length) return;
+  displayPage(pageNumber + 1);
+  $("title").focus({preventScroll: true});
+};
+backPage.onclick = () => {
+  if (!current?.valid || current.decided || pageNumber === 0) return;
+  displayPage(pageNumber - 1);
+  $("title").focus({preventScroll: true});
+};
+if (paged) window.addEventListener("resize", layoutPages);
 function refreshApprove(): void {
   const b = $("approve") as HTMLButtonElement;
   if (!current || current.decided) return;
@@ -103,12 +203,20 @@ function refreshApprove(): void {
     $("banner").className = "banner bad";
     $("banner").textContent = "This review expired. Start again with a fresh request.";
     b.hidden = true;
+    nextPage.hidden = true;
+    backPage.hidden = true;
+    $("progress").hidden = true;
+    $("space").hidden = true;
     $("reject").hidden = true;
     $("close").hidden = false;
   }
   const inView = visible && document.visibilityState === "visible";
-  const ready = current.valid && inView && performance.now() >= armedAt;
-  b.disabled = !ready;
+  const sameSize = !paged || (layoutWidth === innerWidth && layoutHeight === innerHeight &&
+    card.getBoundingClientRect().height <= innerHeight && document.documentElement.scrollWidth <= innerWidth);
+  const ready = current.valid && inView && performance.now() >= armedAt && fits && sameSize;
+  const last = !paged || (groups.length > 0 && pageNumber === groups.length - 1);
+  b.disabled = !ready || !last;
+  nextPage.disabled = !ready || last;
   document.documentElement.dataset.visible = String(inView);
   document.documentElement.dataset.gated = String(visibilityGated);
   b.title = ready ? "" : "The view must be fully visible for a moment before it can be approved.";
@@ -189,6 +297,7 @@ function render(m: Request, origin: string): void {
     ? Date.parse(String(r.receipt.body.expires_at)) : Infinity;
   current = { nonce: m.nonce, origin, valid: r.valid, reason: r.reason, clear, txHash, decided: false, expiresAt };
   document.documentElement.dataset.state = r.valid ? "verified" : "refused";
+  layoutPages();
   refreshApprove();
 }
 
@@ -198,7 +307,7 @@ async function decide(decision: "approved" | "rejected" | "invalid"): Promise<vo
   if (decision === "approved" && (!current.valid || ($("approve") as HTMLButtonElement).disabled)) return;
   if ((decision === "invalid") === current.valid) return;
   current.decided = true;
-  for (const id of ["approve", "reject", "close"]) ($(id) as HTMLButtonElement).disabled = true;
+  for (const id of ["approve", "reject", "close", "back", "next"]) ($(id) as HTMLButtonElement).disabled = true;
   const result = {
     v: 1, nonce: current.nonce, decision, reason: decision === "invalid" ? current.reason : null,
     receipt_id: current.clear.receipt_id ?? null, descriptor_sha256: current.clear.descriptor_sha256 ?? null,
@@ -222,11 +331,11 @@ window.addEventListener("message", (e) => {
   if (current || m?.type !== "verify" || typeof m.nonce !== "string") return;
   try { render(m, e.origin); } catch { $("banner").className = "banner bad"; $("banner").textContent = "Do not approve. The request could not be read."; }
 });
-// The page sizes the frame to the card: the approval rule needs the whole card visible, so a frame cut short cannot be approved in.
+// Auto-height hosts size the frame to the card. Fixed hosts never receive size updates.
 let lastHeight = 0;
 new ResizeObserver(() => {
   const height = Math.ceil(document.querySelector(".card")!.getBoundingClientRect().height);
-  if (height === lastHeight) return;
+  if (paged || height === lastHeight) return;
   lastHeight = height;
   for (const h of targets) parent.postMessage({ type: "size", height }, h);
 }).observe(document.querySelector(".card")!);

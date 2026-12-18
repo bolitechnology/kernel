@@ -73,6 +73,8 @@ export interface OpenOptions {
   /** The frame's accessible title. */
   title?: string;
   timeoutMs?: number;
+  /** Use the available height of a fixed-height container, reviewing long statements one page at a time. */
+  fitContainer?: boolean;
   /** Closes the view and rejects when aborted (the person cancelled). */
   signal?: AbortSignal;
   /** Called once the view has loaded, with the hash of the verifier it runs. */
@@ -93,7 +95,8 @@ export function openTrustedView(opts: OpenOptions): Promise<ViewDecision> {
   frame.setAttribute("referrerpolicy", "no-referrer");
   frame.setAttribute("allow", "");
   frame.style.cssText = "border:0;width:100%;min-height:160px;display:block";
-  frame.src = `${viewOrigin}/`;
+  if (opts.fitContainer) frame.style.height = "100%";
+  frame.src = viewOrigin + (opts.fitContainer ? "/?layout=pages" : "/");
   opts.container.replaceChildren(frame);
   return new Promise<ViewDecision>((resolve, reject) => {
     let announced: { key: string; verifier: string } | null = null;
@@ -107,7 +110,7 @@ export function openTrustedView(opts: OpenOptions): Promise<ViewDecision> {
     async function handle(e: MessageEvent): Promise<void> {
       if (e.source !== frame.contentWindow || e.origin !== viewOrigin) return;
       const m = e.data;
-      if (m?.type === "size" && Number.isFinite(m.height)) { frame.style.height = `${Math.min(Math.max(Math.ceil(m.height), 160), 1600)}px`; return; }
+      if (m?.type === "size" && !opts.fitContainer && Number.isFinite(m.height)) { frame.style.height = `${Math.min(Math.max(Math.ceil(m.height), 160), 1600)}px`; return; }
       if (m?.type === "ready" && !announced) {
         announced = { key: String(m.public_key), verifier: String(m.verifier_sha256) };
         opts.onReady?.({ verifierSha256: announced.verifier, keysLoaded: Number(m.keys_loaded ?? 0) });

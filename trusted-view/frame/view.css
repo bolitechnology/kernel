@@ -13,7 +13,7 @@ html, body { margin: 0; background: #fff; color: var(--ink); font: 15px/1.45 sys
 h1 { font-size: 19px; margin: 6px 0 8px; }
 h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 14px 0 4px; }
 table { width: 100%; border-collapse: collapse; }
-td { padding: 6px 4px; border-top: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+td { white-space: pre-wrap; unicode-bidi: isolate; padding: 6px 4px; border-top: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
 td:first-child { width: 38%; color: var(--muted); }
 .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
 button { font: inherit; padding: 9px 16px; border-radius: 6px; border: 1px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; min-height: 40px; }
@@ -21,3 +21,18 @@ button.primary { background: var(--ink); color: #fff; }
 button:disabled { opacity: .45; cursor: not-allowed; }
 button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .foot { margin-top: 12px; font: 11px/1.4 ui-monospace, Consolas, monospace; color: var(--muted); overflow-wrap: anywhere; }
+
+[hidden] { display: none !important; }
+#progress { margin: 8px 0; color: var(--muted); font-size: 13px; }
+#space { color: var(--bad); }
+html[data-layout=pages] table { table-layout: fixed; }
+html[data-layout=pages] h1 { overflow-wrap: anywhere; }
+html[data-layout=pages] .bar { flex-wrap: wrap; }
+html[data-layout=pages] .origin { overflow-wrap: anywhere; }
+html[data-layout=pages] .actions { gap: 12px; }
+html[data-layout=pages] button { padding: 9px 12px; min-height: 44px; }
+@media (max-width: 360px) {
+  html[data-layout=pages] .card { padding: 10px 12px; }
+  html[data-layout=pages] .actions { gap: 10px; }
+  html[data-layout=pages] button { padding-inline: 9px; }
+}

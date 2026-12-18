@@ -13,10 +13,14 @@
 <main class="card">
   <div class="bar"><span class="dot"></span> <span id="name">Trusted view</span> <span class="origin" id="origin"></span></div>
   <div id="banner" class="banner wait" role="status">Waiting for the page to send a request.</div>
-  <h1 id="title"></h1>
+  <h1 id="title" tabindex="-1"></h1>
+  <div id="progress" role="status" hidden></div>
+  <p id="space" role="alert" hidden>Use a larger window to review every field before approving.</p>
   <table id="lines"></table>
   <div id="detail" class="detail"></div>
   <div class="actions" id="actions" hidden>
+    <button id="back" hidden>Back</button>
+    <button id="next" class="primary" hidden disabled>Next</button>
     <button id="approve" class="primary" disabled>Approve</button>
     <button id="reject">Reject</button>
     <button id="close" hidden>Close</button>
