@@ -71,21 +71,46 @@ else { try { keys = await pinnedKeys(config); } catch (e) { keysError = `The sig
 const embedder = (location.ancestorOrigins?.[0] as string | undefined) ?? "";
 const targets: string[] = config.hosts.includes(embedder) ? [embedder] : config.hosts;
 
-let visible = true, visibilityGated = false;
-if ("IntersectionObserver" in window && "isVisible" in IntersectionObserverEntry.prototype) {
-  // Chrome's observer v2 tells whether the frame is fully visible and not covered by another element.
-  // 0.99, not 1: a frame placed at a fractional offset is clipped by under a pixel, which would never reach 1.
-  visibilityGated = true;
-  new IntersectionObserver((entries) => { visible = (entries.at(-1) as unknown as { isVisible: boolean }).isVisible; refreshApprove(); }, { threshold: [0.99], trackVisibility: true, delay: 100 } as IntersectionObserverInit).observe(document.querySelector(".card")!);
-}
-interface Current { nonce: string; origin: string; valid: boolean; reason: string | null; clear: any; txHash: string | null; decided: boolean }
+interface Current { nonce: string; origin: string; valid: boolean; reason: string | null; clear: any; txHash: string | null; decided: boolean; expiresAt: number }
 let armedAt = 0, current: Current | null = null;
+let visible = false;
+const visibilityGated = "IntersectionObserver" in window;
+if (visibilityGated) {
+  // A fractional offset can cost a pixel. The geometry check is required even
+  // when the browser also detects a covering element (visibility tracking).
+  const tracksOcclusion = "isVisible" in IntersectionObserverEntry.prototype;
+  const options = tracksOcclusion ? { trackVisibility: true, delay: 100 } : {};
+  new IntersectionObserver((entries) => {
+    const entry = entries.at(-1) as (IntersectionObserverEntry & { isVisible?: boolean }) | undefined;
+    const next = !!entry && entry.isIntersecting && entry.intersectionRatio >= 0.99 &&
+      (!tracksOcclusion || entry.isVisible === true);
+    if (next && !visible) armedAt = performance.now() + 500;
+    visible = next;
+    refreshApprove();
+  }, { threshold: [0.99], ...options }).observe(document.querySelector(".card")!);
+}
+document.addEventListener("visibilitychange", () => {
+  armedAt = performance.now() + 500;
+  refreshApprove();
+});
 function refreshApprove(): void {
   const b = $("approve") as HTMLButtonElement;
   if (!current || current.decided) return;
-  const ready = performance.now() >= armedAt && (!visibilityGated || visible);
+  if (current.valid && !(Date.now() < current.expiresAt)) {
+    current.valid = false;
+    current.reason = "expired";
+    document.documentElement.dataset.state = "refused";
+    $("banner").className = "banner bad";
+    $("banner").textContent = "This review expired. Start again with a fresh request.";
+    b.hidden = true;
+    $("reject").hidden = true;
+    $("close").hidden = false;
+  }
+  const inView = visible && document.visibilityState === "visible";
+  const ready = current.valid && inView && performance.now() >= armedAt;
   b.disabled = !ready;
-  document.documentElement.dataset.visible = String(visible); document.documentElement.dataset.gated = String(visibilityGated);
+  document.documentElement.dataset.visible = String(inView);
+  document.documentElement.dataset.gated = String(visibilityGated);
   b.title = ready ? "" : "The view must be fully visible for a moment before it can be approved.";
 }
 setInterval(refreshApprove, 150);
@@ -160,14 +185,18 @@ function render(m: Request, origin: string): void {
   $("approve").hidden = !r.valid; $("reject").hidden = !r.valid; $("close").hidden = r.valid;
   ($("approve") as HTMLButtonElement).disabled = true;
   armedAt = performance.now() + 500;
-  current = { nonce: m.nonce, origin, valid: r.valid, reason: r.reason, clear, txHash, decided: false };
+  const expiresAt = r.receipt?.body?.kind === "view_statement"
+    ? Date.parse(String(r.receipt.body.expires_at)) : Infinity;
+  current = { nonce: m.nonce, origin, valid: r.valid, reason: r.reason, clear, txHash, decided: false, expiresAt };
   document.documentElement.dataset.state = r.valid ? "verified" : "refused";
   refreshApprove();
 }
 
 async function decide(decision: "approved" | "rejected" | "invalid"): Promise<void> {
   if (!current || current.decided) return;
-  if (decision === "approved" && ($("approve") as HTMLButtonElement).disabled) return; // a scripted click before the view is armed
+  refreshApprove(); // Recheck expiry and visibility at the point of approval.
+  if (decision === "approved" && (!current.valid || ($("approve") as HTMLButtonElement).disabled)) return;
+  if ((decision === "invalid") === current.valid) return;
   current.decided = true;
   for (const id of ["approve", "reject", "close"]) ($(id) as HTMLButtonElement).disabled = true;
   const result = {
@@ -189,7 +218,8 @@ $("close").onclick = () => void decide("invalid");
 window.addEventListener("message", (e) => {
   if (e.source !== parent || !hostAllowed(config, e.origin)) return; // the embedder, and only an origin this deployment lists
   const m = e.data as Request;
-  if (m?.type !== "verify" || typeof m.nonce !== "string") return;
+  // One review per frame. An embedding page cannot replace details once displayed.
+  if (current || m?.type !== "verify" || typeof m.nonce !== "string") return;
   try { render(m, e.origin); } catch { $("banner").className = "banner bad"; $("banner").textContent = "Do not approve. The request could not be read."; }
 });
 // The page sizes the frame to the card: the approval rule needs the whole card visible, so a frame cut short cannot be approved in.
