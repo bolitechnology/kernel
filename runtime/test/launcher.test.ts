@@ -64,11 +64,13 @@ async function withSoftwareTpm<T>(fn: (tcti: string, dir: string) => Promise<T> 
   const dir = mkdtempSync(join(tmp(), "kernel-swtpm-"));
   const sock = join(dir, "sock");
   const tpm = spawn(swtpm!, ["socket", "--tpm2", "--tpmstate", `dir=${dir}`, "--ctrl", `type=unixio,path=${sock}.ctrl`, "--server", `type=unixio,path=${sock}`, "--flags", "startup-clear"], { stdio: "ignore" });
+  const closed = new Promise<void>((resolve) => tpm.once("close", () => resolve()));
   try {
     for (let i = 0; i < 100 && !(existsSync(sock) && existsSync(`${sock}.ctrl`)); i++) await new Promise((r) => setTimeout(r, 50));
     return await fn(`swtpm:path=${sock}`, dir);
   } finally {
     tpm.kill();
+    await closed; // The emulator saves its final state before exiting.
     rmSync(dir, { recursive: true, force: true });
   }
 }
